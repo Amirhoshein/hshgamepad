@@ -84,6 +84,7 @@ internal static class Program
         }
 
         var settings = AppSettings.Load();
+        { bool su = settings.Startup; ThreadPool.QueueUserWorkItem(_ => StartupTask.Apply(su)); }      // Task همراه ویندوز با تنظیمات هماهنگ بشه (روشن = ساخته/به‌روز، خاموش = حذف)
         AccessGuard.Apply(settings);
         var hub = new Hub(client) { AutoKickSeconds = settings.AutoKick ? settings.Seconds : 0, AllowInput = settings.AllowInput };
         string html = LoadHtml();
@@ -132,6 +133,7 @@ internal static class Program
         Console.WriteLine();
 
         var form = new MainForm(hub, Port, settings);
+        if (args.Contains(StartupTask.Arg)) form.StartHidden();      // اجرا همراه ویندوز: بدون پنجره، فقط آیکون tray
 
         // پورت ۸۰ آزاد نشد: برنامه‌ی اصلی با 1111 باز میشه و کنارش پنجره‌ی راهنما (برنامه‌ی پورت‌گیر + آموزش + «بررسی دوباره»)
         if (busy != null && !busy.Declined && Port != PreferredPort)

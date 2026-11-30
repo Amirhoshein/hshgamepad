@@ -484,6 +484,17 @@ body.mouse #mkM { display: flex; } body.kbd #mkK { display: flex; flex-direction
 .kk { min-width: 0; display: flex; align-items: center; justify-content: center; border-radius: 9px; font-weight: 700; font-size: clamp(9px, 2.8vmin, 20px); touch-action: none; overflow: hidden; }
 .kk svg { width: 42%; height: 42%; display: block; pointer-events: none; }
 .kk.lt { outline: 2px solid var(--acc); outline-offset: -4px; }
+/* دکمه‌های مدیا (بالا سمت راست) و دکمه‌ی کیبرد گوشی (سمت چپ منو): استایل دکمه‌ی ماکرو */
+#mkMed, #mkTx { position: fixed; top: calc(max(6px, env(safe-area-inset-top)) - 2px); z-index: 20; height: 34px; display: none; direction: ltr; gap: 6px; opacity: var(--op); }
+#mkMed { right: max(10px, env(safe-area-inset-right)); flex-direction: row-reverse; }
+#mkTx { left: 0; }
+body.mk:not(.screen) #mkMed, body.mk:not(.screen) #mkTx { display: flex; }
+.mm { width: 46px; height: 34px; display: flex; align-items: center; justify-content: center; border-radius: 11px; touch-action: none; cursor: pointer; transition: background-color .16s ease, color .16s ease;
+background: var(--sk-mbg, var(--sk-bg, #202535)); border: var(--bw, 2px) solid var(--sk-mbd, #ffd23f); color: var(--sk-mtx, var(--sk-tx, var(--tx))); box-shadow: 0 4px 10px var(--sk-bsh, #00000000), var(--nsh); }
+.mm svg { width: 20px; height: 20px; display: block; pointer-events: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; -webkit-filter: drop-shadow(var(--ntx)); filter: drop-shadow(var(--ntx)); }
+.mm svg .f { fill: currentColor; }
+@media (max-width: 680px) { .mm { width: 38px; } #mkMed { gap: 4px; } }
+.mm.on { color: var(--sk-mptx, var(--sk-mtx, var(--sk-tx, var(--tx)))); background-image: linear-gradient(var(--sk-mpb, #9aa3bb99), var(--sk-mpb, #9aa3bb99)); transform: scale(.95); }
 #mkSw { position: fixed; top: max(6px, env(safe-area-inset-top)); left: max(10px, env(safe-area-inset-left)); z-index: 20; height: 30px; width: 150px; display: none; direction: ltr; padding: 3px; gap: 3px; border-radius: 15px; touch-action: manipulation; font: inherit; cursor: pointer;
 background: var(--sk-bg, #202535); border: var(--bw, 2px) solid var(--sk-bd, var(--bd)); box-shadow: 0 4px 10px var(--sk-bsh, #00000000), var(--nsh); color: var(--sk-tx, var(--tx)); }
 body.mk #mkSw { display: flex; }
@@ -518,10 +529,15 @@ body.screen #scv { display: block; }
 #scs { position: absolute; right: max(10px, env(safe-area-inset-right)); top: max(8px, env(safe-area-inset-top)); padding: 3px 8px; border-radius: 8px; background: rgba(0, 0, 0, .55); color: #cfd6ea; font: 11px/1.4 Consolas, monospace; direction: ltr; pointer-events: none; display: none; }
 #scs.on { display: block; }
 #scb { position: absolute; right: max(10px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; z-index: 2; }
-#scb button { width: 44px; height: 44px; padding: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; touch-action: manipulation; font: inherit; opacity: .8;
+#scb button, #scm button { width: 44px; height: 44px; padding: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; touch-action: manipulation; font: inherit; opacity: .8;
 background: var(--sk-bg, #202535); border: var(--bw, 2px) solid var(--sk-bd, var(--bd)); color: var(--sk-tx, var(--tx)); box-shadow: 0 4px 10px var(--sk-bsh, #00000000), var(--nsh); }
-#scb button.on { background: var(--sk-pb, var(--acc)); color: var(--sk-ptb, #11141c); opacity: 1; }
-#scb svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+#scb button.on, #scm button.on { background: var(--sk-pb, var(--acc)); color: var(--sk-ptb, #11141c); opacity: 1; }
+#scb svg, #scm svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; display: block; }
+/* دکمه‌های مدیا تو حالت مانیتور: پایین سمت چپ، از بالا به پایین: صدا+ | بعدی | پخش/توقف | قبلی | صدا- */
+#scm { position: absolute; left: max(10px, env(safe-area-inset-left)); bottom: max(10px, env(safe-area-inset-bottom)); display: none; flex-direction: column; gap: 8px; z-index: 2; }
+body.screen #scm { display: flex; }
+#scm svg .f { fill: currentColor; }
+body.screen.hid-gear #scm, body.screen.kbo #scm { display: none; }
 #scring { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid var(--acc); opacity: 0; pointer-events: none; }
 #scring.go { animation: scring .45s ease-out; }
 @keyframes scring { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(1.3); } }
@@ -552,7 +568,7 @@ body.screen.kbo #scKbX { display: flex; }
 #scv.frz #scvid, #scv.frz #scc { opacity: .6; }
 body.screen #scs { right: calc(max(10px, env(safe-area-inset-right)) + 52px); }
 body.screen.kbo #scs { right: calc(max(10px, env(safe-area-inset-right)) + 104px); }
-body.screen #scrim.open { animation: none; background: transparent; }
+body.screen #scrim.open { animation: none; background: transparent; pointer-events: none; }
 body.screen.kbo #scb { display: none; }
 body.screen.kbo #mkK { display: flex; flex-direction: column; top: 46%; z-index: 6; background: rgba(12, 14, 20, .72); }
 #plist select { -webkit-appearance: none; appearance: none; cursor: pointer; text-align: start; padding: 8px 10px 8px 30px;
@@ -561,6 +577,18 @@ box-shadow: var(--nsh); text-shadow: var(--ntx);
 background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239aa3bb' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
 background-repeat: no-repeat; background-position: left 9px center; background-size: 13px; }
 #plist select:disabled { opacity: .4; }
+
+/* ===== انتخاب نوع دسته: select با ظاهر دکمه‌ی بزرگ + آیکون خودش؛ برچسب زیرش. پلیر زیرشه (ردیف معمولی + آیکون خودش) ===== */
+#plist .pblock { flex-direction: column; align-items: stretch; gap: 6px; }
+#plist .pblock > span { order: 2; text-align: center; font-size: 13px; color: #8d97b3; }
+#plist .pwrap { position: relative; order: 1; }
+#plist .selic { position: absolute; inset-inline-start: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; display: block; }
+#plist .selic svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#plist #padIcon { width: 44px; height: 44px; inset-inline-start: 16px; }
+#plist #padType { width: 100%; max-width: 100%; min-height: 80px; font-size: 17px; font-weight: 700; padding-inline-start: 74px; }
+#plist .pl2 .pwrap { flex: 1; min-width: 0; }
+#plist #plIcon { width: 28px; height: 28px; }
+#plist #player { width: 100%; padding-inline-start: 48px; }
 #pickBox { position: fixed; inset: 0; z-index: 57; display: none; align-items: center; justify-content: center; background: rgba(8, 10, 16, .45); touch-action: manipulation; }
 #pickBox.open { display: flex; }
 #pickBox .card { width: min(86vw, 340px); max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; border-radius: 16px;
@@ -647,6 +675,8 @@ html[data-dir="ltr"] :is(#panel, #skinBox, #layBox, #codeBox, #copyBox, #nameBox
   <div id="mpad"><div class="mh"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="6"/><path d="M12 2.5v7M6 9.5h12"/></svg><span>{{t:html.MouseTouchpad}}<small class="mhint">{{t:html.RealMouseOneClickTo}}</small></span></div></div>
 </div>
 <div id="mkK" dir="ltr"></div>
+<div id="mkMed" dir="ltr"></div>
+<div id="mkTx" dir="ltr"><div class="mm" id="mkTxB" role="button" aria-label="Type with the phone keyboard" title="Type with the phone keyboard"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 5h10M16 5v22M11 27h10"/></svg></div></div>
 <button id="mkSw" type="button" aria-label="{{a:html.MoveMouseAndKeyboard}}"><span class="sm">{{t:html.Mouse}}</span><span class="sk">{{t:html.Keyboard}}</span></button>
 <div id="scv" dir="ltr">
   <canvas id="scc" width="16" height="9"></canvas>
@@ -656,6 +686,7 @@ html[data-dir="ltr"] :is(#panel, #skinBox, #layBox, #codeBox, #copyBox, #nameBox
   <div id="scs"></div>
   <div id="scfz">{{t:html.ImagePausedPressTheEyeAgain}}</div>
   <button type="button" id="scKbX" aria-label="{{a:html.CloseKeyboard}}"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="5" width="28" height="15" rx="3"/><path d="M7 10h1.5M11.5 10h1.5M16 10h1.5M20.5 10h1.5M25 10h.5M10 15h12M11 25l5 4 5-4"/></svg></button>
+  <div id="scm"></div>
   <div id="scb">
     <button type="button" id="scMon" aria-label="{{a:html.SwitchDisplay}}" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2.5" y="4" width="27" height="19" rx="3"/><path d="M11 28h10M16 23v5"/><text id="scMonN" x="16" y="18.2" text-anchor="middle">1</text></svg></button>
     <button type="button" id="scSnd" aria-label="{{a:html.SoundFromTheComputer}}"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 12h5l7-6v20l-7-6H5z"/><path class="wv" d="M21.5 11.5a6.5 6.5 0 0 1 0 9M25 8a11 11 0 0 1 0 16"/><path class="xx" d="M22 12l7 8M29 12l-7 8"/></svg></button>
@@ -696,8 +727,20 @@ html[data-dir="ltr"] :is(#panel, #skinBox, #layBox, #codeBox, #copyBox, #nameBox
   <div id="plist">
 
     <div class="not-edit">
-      <label class="row"><span>{{t:html.Name}}</span><input type="text" id="nameSet" maxlength="24" autocomplete="off"></label>
-      <label class="row"><span>{{t:html.Player}}</span>
+      <label class="row pblock"><span>{{t:html.ControllerType}}</span>
+        <div class="pwrap"><i id="padIcon" class="selic" aria-hidden="true"></i>
+        <select id="padType">
+          <option value="ps4">{{t:html.padPs4}}</option>
+          <option value="xbox">{{t:html.padXbox}}</option>
+          <option value="wheel">{{t:html.SteeringWheel}}</option>
+          <option value="mouse">{{t:html.MousePlayer1Only}}</option>
+          <option value="keyboard">{{t:html.KeyboardPlayer1Only}}</option>
+          <option value="screen">{{t:html.TouchScreenPlayer1Only}}</option>
+        </select>
+        </div>
+      </label>
+      <label class="row pl2"><span>{{t:html.Player}}</span>
+        <div class="pwrap"><i id="plIcon" class="selic" aria-hidden="true"></i>
         <select id="player">
           <option value="1">{{t:html.Player1Blue}}</option>
           <option value="2">{{t:html.Player2Red}}</option>
@@ -709,18 +752,8 @@ html[data-dir="ltr"] :is(#panel, #skinBox, #layBox, #codeBox, #copyBox, #nameBox
           <option value="8">{{t:html.Player8Yellow}}</option>
           <option value="9">{{t:html.Player9Silver}}</option>
         </select>
+        </div>
       </label>
-      <label class="row"><span>{{t:html.ControllerType}}</span>
-        <select id="padType">
-          <option value="ps4">{{t:html.padPs4}}</option>
-          <option value="xbox">{{t:html.padXbox}}</option>
-          <option value="wheel">{{t:html.SteeringWheel}}</option>
-          <option value="mouse">{{t:html.MousePlayer1Only}}</option>
-          <option value="keyboard">{{t:html.KeyboardPlayer1Only}}</option>
-          <option value="screen">{{t:html.TouchScreenPlayer1Only}}</option>
-        </select>
-      </label>
-      <p class="sub">{{t:html.YouCanConnectDifferentModes}}</span></p>
       <label class="row" id="rowMic"><span>{{t:html.PhoneMicrophone}}</span><input type="checkbox" id="mic"></label>
       <p class="sub" id="micHint"><span class="mh1">{{t:html.MicHint}}</span><span class="mh2" hidden>{{t:html.MicOnlyPlayer1}}</span></p>
       <label class="row"><span>{{t:html.ControllerRumbleFromTheGame}}</span><input type="checkbox" id="vib"></label>
@@ -755,7 +788,7 @@ html[data-dir="ltr"] :is(#panel, #skinBox, #layBox, #codeBox, #copyBox, #nameBox
       <p class="sub so" id="sc-codech">{{t:html.H264LiveVideoUses}}</p>
       <button id="editBtn" class="wide">{{t:html.EditLayout}}</button>
       <button id="skinBtn" class="wide ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3C6.9 3 3 6.9 3 11.8 3 16.9 7.1 21 12.2 21c1.2 0 1.9-.8 1.9-1.7 0-.5-.2-.9-.5-1.3-.3-.4-.5-.7-.5-1.2 0-.9.8-1.6 1.7-1.6h2.1c2.7 0 4.6-1.9 4.6-4.5C21 6.9 17 3 12 3Z"/><circle cx="7.6" cy="11.2" r="1.4" fill="#ef5a5a" stroke="none"/><circle cx="10.2" cy="7.2" r="1.4" fill="#f2c441" stroke="none"/><circle cx="14.6" cy="7" r="1.4" fill="#4fcf6a" stroke="none"/><circle cx="17.4" cy="10.4" r="1.4" fill="#4f9bff" stroke="none"/></svg><span>{{t:html.AppearanceSettings}}</span></button>
-      <button id="fs" class="wide">{{t:html.Fullscreen}}</button>
+      <label class="row"><span>{{t:html.Name}}</span><input type="text" id="nameSet" maxlength="24" autocomplete="off"></label>
     </div>
 
     <div class="only-edit">
@@ -824,7 +857,6 @@ html[data-dir="ltr"] :is(#panel, #skinBox, #layBox, #codeBox, #copyBox, #nameBox
             <option value="digital">{{t:html.DigitalFull}}</option>
           </select></label>
       <label class="row" id="rowPedalInv" hidden><span>{{t:html.ReverseThePedalDragUp}}</span><input type="checkbox" id="wh-pinv"></label>
-      <small>{{t:html.ToMoveAButtonHold}}</small>
       <button id="undoBtn" class="wide undo" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><span>{{t:html.Undo}}</span></button>
       <div class="btnrow"><button id="dupCtl" disabled>{{t:html.CopyButton}}</button><button id="delCtl" class="danger" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg><span>{{t:html.DeleteButton}}</span></button></div>
       <button id="addMac" class="wide ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>{{t:html.AddMacro}}</span></button>
@@ -1195,6 +1227,8 @@ S.ms.sens = cl(+S.ms.sens || 1.6, .5, 5); S.ms.scr = cl(+S.ms.scr || 1, .3, 3); 
 S.ms.flip = S.ms.flip === true; S.ms.rtop = S.ms.rtop !== false;
 S.sc = Object.assign({ mon: 0, h: 720, fps: 60, buf: 4, codec: 'h264', cur: true, stats: false }, S.sc && typeof S.sc === 'object' ? S.sc : {});   // نمایشگر لمسی: نمایشگر / کیفیت (ارتفاع) / فریم / نشانگر / آمار
 S.sc.mon = Math.max(0, Math.round(+S.sc.mon) || 0); S.sc.h = cl(Math.round(+S.sc.h) || 720, 120, 4320); S.sc.fps = cl(Math.round(+S.sc.fps) || 60, 5, 240); S.sc.buf = [2, 4, 8].includes(+S.sc.buf) ? +S.sc.buf : 4; S.sc.codec = S.sc.codec === 'jpeg' ? 'jpeg' : 'h264'; S.sc.cur = S.sc.cur !== false; S.sc.stats = S.sc.stats === true;
+S.sc.snd = false;                           // صدای کامپیوتر همیشه خاموش شروع میشه
+if (S.pad === 'screen') S.pad = 'mouse';    // مانیتور هیچ‌وقت ذخیره/برگردونده نمیشه؛ برمیگرده روی ماوس
 if (isMK() && S.player !== 1) S.pad = 'ps4';   // ماوس و کیبورد فقط برای پلیر 1
 const PLAYERS = [
 { acc: '#5b92ff', bd: '#3b5a99', tx: '#b4c8f2' },   // P1 blue
@@ -1227,7 +1261,7 @@ if (onRumble(ev.data)) return;
 try { const m = JSON.parse(ev.data); if (m && m.t === 'rum') { rumble(m.l, m.s); return; } if (m && m.t === 'lay') { onLay(m); return; } if (m && m.t === 'pre') { onPre(m); return; } if (m && m.t === 'mic') { onMic(m); return; } if (m && (m.t === 'scr' || m.t === 'scs' || m.t === 'aus')) { if (window.scReady) { if (m.t === 'scr') onScr(m); else if (m.t === 'aus') onAus(m); else onScs(m); } return; } } catch {}
 onState(ev.data);
 };
-ws.onopen = () => { $('#dot').classList.add('ok'); for (const k in lastS) delete lastS[k]; sendCfg(); pingNow(); keepAwake(); if (gyOn) send('gyr 1'); if (mic.on) send('mic 1'); if (window.scReady) scOpen(); };
+ws.onopen = () => { $('#dot').classList.add('ok'); if (window.scReconnectReset) window.scReconnectReset(); for (const k in lastS) delete lastS[k]; sendCfg(); pingNow(); keepAwake(); if (gyOn) send('gyr 1'); if (mic.on) send('mic 1'); if (window.scReady) scOpen(); };
 ws.onclose = () => { if (window.scReady) scClosed(); for (const k in lossy) delete lossy[k]; rumbleStop(); $('#dot').classList.remove('ok'); showPing(null); srvLay = false; lastTaken = {}; updateCopyBtn(); setTimeout(conn, 300); };
 ws.onerror = () => ws.close();
 }
@@ -1252,7 +1286,7 @@ if (m.you) {
 if (m.you !== S.player) {                       // پلیر خواسته‌شده پر بود
 const who = taken[S.player];
 toast(__tr('js.TookPlayerYouStayedIn', S.player, who || __tr('js.SomeoneElse'), m.you));
-S.player = m.you; saveS(); applyTheme(); $('#player').value = S.player; mkEnforce();
+S.player = m.you; saveS(); applyTheme(); $('#player').value = S.player; syncSelIcons(); mkEnforce();
 }
 if (m.mode && m.mode !== S.pad) {                 // مثلاً پلیر 5+ نمیتونه Xbox باشه
 toast(isMK() ? __tr('js.MouseKeyboardAndTouchScreen') : __tr('js.MoreThan4XboxControllers'));
@@ -1264,7 +1298,7 @@ let free = 0;
 for (let n = 1; n <= 9; n++) if (!taken[n]) { free = n; break; }
 if (free) {
 toast(__tr('js.SlotWasTakenYouBecame', S.player, free));
-S.player = free; saveS(); applyTheme(); $('#player').value = S.player; sendCfg();
+S.player = free; saveS(); applyTheme(); $('#player').value = S.player; syncSelIcons(); sendCfg();
 } else toast(__tr('js.All9PlayersAreTaken'));
 }
 }
@@ -1613,6 +1647,7 @@ saveS();
 return true;
 }
 function applyPad() {
+try { syncSelIcons(); } catch {}
 const gySw = gyPadSwitch();
 const fam = isW() ? 'w' : 'm';
 if (!S.alt) S.alt = { dpad: 'buttons', face: 'buttons', dual: false, m2: 'stick' };
@@ -1722,6 +1757,7 @@ t = __tr('js.NoDataCameFromThe'); warn = true;
 } else {
 t = __tr('js.IfYouHoldThePhone');
 }
+if (!warn) t += ' ' + __tr('js.WheelAdvancedSettingsHint');
 e.innerHTML = t; e.classList.toggle('warn', warn);
 }
 function whStart(gesture) {
@@ -2202,10 +2238,16 @@ if (!on) { clearTimeout(swapT); swapT = 0; drawer.classList.remove('open'); retu
 if (!was) { $('#plist').scrollTop = 0; goSide(pickSide(false)); }
 }
 document.addEventListener('pointerdown', ev => { if (edit && panelOn && !ev.target.closest('#panel, #gear, .c, #copyBox, #macBox, #pickBox')) setDrawer(false); });
+// حالت نمایشگر: لمس بیرون پنل = بستن پنل، و همون لمس به مانیتور هم میرسه (انگار پنل اصلاً باز نبوده)
+document.addEventListener('pointerdown', ev => {
+if (!panelOn || edit || S.pad !== 'screen') return;
+const t = ev.target; if (t && t.closest && t.closest('#panel, #gear, #copyBox, #macBox, #pickBox, #nameBox, #codeBox, #layBox, #skinBox, #toast')) return;
+setDrawer(false);
+}, true);
 $('#gear').onclick = () => { if (document.body.classList.contains('skin')) { setSkin(false); setDrawer(true); return; } setDrawer(!panelOn); };
 $('#pclose').onclick = scrim.onclick = () => setDrawer(false);
 $('#player').value = S.player;
-$('#player').onchange = e => { Object.values(B).forEach(b => b.reset()); S.player = +e.target.value; saveS(); applyTheme(); mkEnforce(); sendCfg(); };
+$('#player').onchange = e => { Object.values(B).forEach(b => b.reset()); S.player = +e.target.value; saveS(); applyTheme(); syncSelIcons(); mkEnforce(); sendCfg(); };
 applyTheme();
 $('#padType').value = S.pad;
 $('#padType').onchange = e => {
@@ -2452,6 +2494,74 @@ bindKey(e, c); row.append(e);
 }
 mkK.append(row);
 }
+// دکمه‌های مدیا (بالا سمت راست): زیاد کردن صدا | آهنگ بعدی | پخش/توقف | آهنگ قبلی | کم کردن صدا
+const MEDIA = [
+['AudioVolumeUp', '<path d="M4 12h5l7-6v20l-7-6H4z"/><path d="M20.5 11.5a6.5 6.5 0 0 1 0 9M24.5 8a11 11 0 0 1 0 16"/>', 'Volume up'],
+['MediaTrackNext', '<path class="f" d="M7 7l14 9-14 9z"/><path d="M25 7v18"/>', 'Next track'],
+['MediaPlayPause', '<path class="f" d="M5 7l12 9-12 9z"/><path d="M22 7v18M28 7v18"/>', 'Play / pause'],
+['MediaTrackPrevious', '<path class="f" d="M25 7L11 16l14 9z"/><path d="M7 7v18"/>', 'Previous track'],
+['AudioVolumeDown', '<path d="M6 12h5l7-6v20l-7-6H6z"/><path d="M22.5 11.5a6.5 6.5 0 0 1 0 9"/>', 'Volume down'],
+];
+const mkMed = $('#mkMed');
+for (const [c, ic, lb] of MEDIA) {
+const e = document.createElement('div'); e.className = 'mm'; e.setAttribute('role', 'button'); e.setAttribute('aria-label', lb); e.title = lb;
+e.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + ic + '</svg>';
+bindKey(e, c); mkMed.append(e);
+}
+const scMed = $('#scm');
+for (const [c, ic, lb] of MEDIA) {
+const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', lb); b.title = lb;
+b.innerHTML = '<svg viewBox="0 0 32 32" aria-hidden="true">' + ic + '</svg>';
+let pid = null;
+b.addEventListener('pointerdown', ev => {
+ev.preventDefault(); try { b.setPointerCapture(ev.pointerId); } catch {}
+pid = ev.pointerId; if (kbHeld.has(c)) return;
+kbHeld.add(c); send(`kb ${c} 1`); b.classList.add('on');
+});
+const up = ev => { if (ev.pointerId !== pid) return; pid = null; if (!kbHeld.has(c)) return; kbHeld.delete(c); send(`kb ${c} 0`); b.classList.remove('on'); };
+['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, up));
+scMed.append(b);
+}
+
+// دکمه‌ی تایپ با کیبرد گوشی (سمت چپ دکمه‌ی منو): روشن = کیبرد گوشی بالا میاد؛ دوباره بزنی بسته میشه.
+// اگه کیبرد گوشی باز نشد (مثلاً کیبرد فیزیکی/دسکتاپ) دکمه روشن نمیشه.
+const mkTx = $('#mkTx'), mkTxB = $('#mkTxB');
+let mkTxOn = false, mkTxChk = 0, kbBase = null, kbSeen = false;   // kbBase = اندازه‌ی صفحه قبل از باز شدن کیبرد
+const mkVH = () => ({ ih: window.innerHeight, vh: window.visualViewport ? window.visualViewport.height : window.innerHeight });
+const mkKbShown = () => { const b = kbBase, n = mkVH(); return !!b && (n.ih < b.ih - 100 || n.vh < b.vh - 100); };
+function mkTxSet(on) { mkTxOn = on; mkTxB.classList.toggle('on', on); if (!on) { clearInterval(mkTxChk); mkTxChk = 0; } }
+function mkTxPlace() {   // سمت چپ دکمه‌ی منو (#gear)
+const g = $('#gear'); if (!g) return;
+const r = g.getBoundingClientRect(); if (!r.width) return;
+mkTx.style.left = Math.max(4, r.left - 8 - (mkTxB.offsetWidth || 46)) + 'px';
+}
+mkTxB.addEventListener('pointerdown', ev => {
+ev.preventDefault();   // فوکوس از اینپوت پنهان نپره (وگرنه کیبرد قبل از کلیک بسته میشه)
+if (mkTxOn) { scIn.blur(); mkTxSet(false); return; }
+kbBase = mkVH(); kbSeen = false; scInReset(); scIn.focus();
+mkTxSet(true);
+let n = 0; clearInterval(mkTxChk);
+mkTxChk = setInterval(() => {   // تا ~۹۰۰ms منتظر باز شدن کیبرد
+n++;
+if (document.activeElement !== scIn) { mkTxSet(false); return; }
+if (mkKbShown()) { clearInterval(mkTxChk); mkTxChk = 0; return; }
+if (n >= 6) { scIn.blur(); mkTxSet(false); }   // کیبرد گوشی پیدا نشد
+}, 150);
+});
+$('#scIn').addEventListener('blur', () => { if (mkTxOn) mkTxSet(false); });
+const mkTxSync = () => { mkTxPlace(); if (mkTxOn && !mkTxChk && !mkKbShown()) { scIn.blur(); mkTxSet(false); } };   // کیبرد با دکمه‌ی برگشت بسته شد
+addEventListener('resize', mkTxSync); if (window.visualViewport) window.visualViewport.addEventListener('resize', mkTxSync);
+try { new ResizeObserver(mkTxPlace).observe($('#gear')); } catch {}
+setTimeout(mkTxPlace, 0);
+// کیبرد گوشی با دکمه‌ی برگشت بسته میشه ولی فوکوس روی اینپوت میمونه و ضربه‌ی بعدی دوباره بازش میکنه => بعد از بسته شدن، فوکوس رو بردار
+function kbBlurIfClosed() {
+const el = $('#scIn');
+if (document.activeElement !== el) { kbSeen = false; return; }
+if (mkKbShown()) { kbSeen = true; return; }
+if (kbSeen) { kbSeen = false; el.blur(); }
+}
+addEventListener('resize', kbBlurIfClosed); if (window.visualViewport) window.visualViewport.addEventListener('resize', kbBlurIfClosed);
+document.addEventListener('pointerdown', ev => { const t = ev.target; if (!(t && t.closest && t.closest('#mkTx, #scTx'))) kbBlurIfClosed(); }, true);
 
 // ===== کیبورد فیزیکی (OTG / بلوتوث): تو حالت «کیبورد» و «ماوس» کار میکنه =====
 const kbEditable = t => !!(t && t.closest && t.closest('input[type=text], input:not([type]), textarea'));
@@ -2517,7 +2627,8 @@ clearTimeout(tapPend); tapPend = null; if (second) clearTimeout(second.timer); s
 for (const b of [...mbHeld]) mbSet(b, 0);
 for (const c of kbHeld) send(`kb ${c} 0`);
 kbHeld.clear(); kbLatch.clear(); mk.ax = mk.ay = mk.aw = 0;
-document.querySelectorAll('#mkM .on, #mkM .act, #mkM .drag, #mkK .on, #mkK .lt').forEach(e => e.classList.remove('on', 'act', 'drag', 'lt'));
+try { if (mkTxOn) { $('#scIn').blur(); mkTxSet(false); } } catch {}
+document.querySelectorAll('#mkM .on, #mkM .act, #mkM .drag, #mkK .on, #mkK .lt, #mkMed .on, #scm .on').forEach(e => e.classList.remove('on', 'act', 'drag', 'lt'));
 }
 function mkSyncOpts() { $('#padType').querySelectorAll('option[value=mouse], option[value=keyboard], option[value=screen]').forEach(o => { o.disabled = S.player !== 1; }); }
 // ===== میکروفون گوشی => میکروفون مجازی کامپیوتر (فقط پلیر ۱) =====
@@ -2875,7 +2986,7 @@ try { if (navigator.vibrate) navigator.vibrate(15); } catch {}
 const scBtn = ev => ev.button === 2 ? 'R' : ev.button === 1 ? 'M' : 'L';
 scv.addEventListener('contextmenu', ev => ev.preventDefault());
 scv.addEventListener('pointerdown', ev => {
-if (!isSC() || scn.frozen || ev.target.closest('#scb, #scKbX')) return;
+if (!isSC() || scn.frozen || ev.target.closest('#scb, #scKbX, #scm')) return;
 ev.preventDefault();
 try { scv.setPointerCapture(ev.pointerId); } catch {}
 if (!scn.got) return;
@@ -3009,6 +3120,10 @@ au.next += n / rate;
 }
 if (!(window.AudioContext || window.webkitAudioContext)) $('#scSnd').hidden = true;
 auUI();
+window.scReconnectReset = function () {   // بعد از هر وصل شدن دوباره: صدای کامپیوتر خاموش + اگه رو مانیتور بود، برگرد روی ماوس
+if (S.sc.snd) { S.sc.snd = false; saveS(); try { auUI(); auSync(); } catch {} }
+if (S.pad === 'screen' && S.player === 1) { const sel = $('#padType'); sel.value = 'mouse'; if (sel.value === 'mouse') sel.onchange({ target: sel }); }
+};
 $('#scSnd').onclick = () => {
 S.sc.snd = !S.sc.snd; saveS(); auUI();
 if (S.sc.snd) { const c = auCtx(); if (c && c.state !== 'running') c.resume().catch(() => {}); }      // باید داخل همین لمس باشه (قانون autoplay مرورگر)
@@ -3038,7 +3153,7 @@ scPrev = v;
 if (!scComp && (v.length > 40 || v.length < SC_SENT.length)) scInReset();
 }
 $('#scHide').onclick = () => { const h = $('#scb').classList.toggle('hid'); document.body.classList.toggle('hid-gear', h); $('#scHide').setAttribute('aria-pressed', h ? 'true' : 'false'); };
-$('#scTx').onclick = () => { document.body.classList.remove('kbo'); $('#scKb').classList.remove('on'); scInReset(); scIn.focus(); };
+$('#scTx').onclick = () => { document.body.classList.remove('kbo'); $('#scKb').classList.remove('on'); if (document.activeElement !== scIn) { kbBase = mkVH(); kbSeen = false; } scInReset(); scIn.focus(); };
 scIn.addEventListener('compositionstart', () => { scComp = true; });
 scIn.addEventListener('compositionend', () => { scComp = false; scDiff(); });
 scIn.addEventListener('input', () => { if (!scComp) scDiff(); });
@@ -3792,7 +3907,6 @@ const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFu
 if (!f) return;
 try { const p = f.call(d); if (p && p.catch) p.catch(() => {}); } catch {}
 }
-$('#fs').onclick = () => { goFS(); setDrawer(false); };
 const landMQ = matchMedia('(orientation: landscape)');
 let fsWant = true;
 function autoFS() { if (fsWant && isLand() && !fsEl()) goFS(); }
@@ -3879,9 +3993,9 @@ stick: PI('<circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="5.2" fil
 follow: PI('<circle cx="16" cy="16" r="13" stroke-dasharray="3.2 3.2"/><circle cx="19.5" cy="12.5" r="7"/><circle cx="19.5" cy="12.5" r="2.8" fill="currentColor" fill-opacity=".45"/>'),
 };
 const IC_PAD = {
-ps4: PI('<path d="M8 9h16c2.6 0 4.8 1.8 5.4 4.3l1.4 6a3.5 3.5 0 0 1-6 3.2L22 20H10l-2.8 2.5a3.5 3.5 0 0 1-6-3.2l1.4-6C3.2 10.8 5.4 9 8 9z"/><path d="M8.2 11.7v4M6.2 13.7h4"/><circle cx="12.6" cy="17" r="1.6"/><circle cx="19.4" cy="17" r="1.6"/><circle cx="23.5" cy="12.4" r=".9" fill="currentColor"/><circle cx="23.5" cy="15.3" r=".9" fill="currentColor"/>'),
-xbox: PI('<path d="M8 9h16c2.6 0 4.8 1.8 5.4 4.3l1.4 6a3.5 3.5 0 0 1-6 3.2L22 20H10l-2.8 2.5a3.5 3.5 0 0 1-6-3.2l1.4-6C3.2 10.8 5.4 9 8 9z"/><circle cx="9.6" cy="13.6" r="1.7"/><path d="M13.2 16.4v3.4M11.5 18.1h3.4"/><circle cx="19.4" cy="17.4" r="1.7"/><circle cx="22.6" cy="12.2" r=".9" fill="currentColor"/><circle cx="24.4" cy="14" r=".9" fill="currentColor"/>'),
-wheel: PI('<circle cx="16" cy="16" r="12.5"/><circle cx="16" cy="16" r="3.2"/><path d="M3.8 16h9M19.2 16h9M16 19.2v9"/>'),
+ps4: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="27.500" stroke-linejoin="round" stroke-linecap="round" transform="translate(2.400 7.557) scale(0.04727) translate(-0.000 -173.205)"><path d="M507.834,193.63c-1.297-1.995-3.824-3.678-7.178-5.08v-5.202c0,0-29.75-20.067-69.211-3.751c0,0-1.256,1.064-1.738,6.591 c-2.484,0.551-4.639,1.182-6.396,1.891c-7.668,3.103-12.564,2.283-12.564,2.283h-26.773c0.973,2.075,1.561,4.364,1.561,6.806 v82.62c0,8.886-7.229,16.114-16.115,16.114h-164.48c-8.886,0-16.114-7.229-16.114-16.114v-82.62c0-2.442,0.587-4.73,1.561-6.806 h-25.747c0,0-4.896,0.814-12.564-2.283c-1.756-0.709-3.911-1.34-6.389-1.891c-0.49-5.526-1.744-6.591-1.744-6.591 c-39.462-16.316-69.211,3.751-69.211,3.751v5.202c-3.348,1.402-5.875,3.079-7.179,5.08c0,0-24.805,37.203-31.983,62.656 S-6.208,424.685,0.976,479.507c7.179,54.829,90.074,68.532,111.61,25.453c21.537-43.078,35.9-95.294,35.9-95.294 s8.482-6.2,10.44-6.2c0,0,36.555,30.35,76.041-2.613h105.454c39.486,32.963,76.041,2.613,76.041,2.613 c1.959,0,10.447,6.2,10.447,6.2s14.357,52.216,35.9,95.294c21.541,43.079,104.432,29.37,111.609-25.453 c7.18-54.829-27.412-197.768-34.59-223.221C532.639,230.833,507.834,193.63,507.834,193.63z "/><path d="M194.943,197.173v82.62c0,5.508,4.48,9.994,9.994,9.994h164.48c5.508,0,9.994-4.48,9.994-9.994v-82.62 c0-2.632-1.039-5.019-2.717-6.806H197.661C195.984,192.155,194.943,194.536,194.943,197.173z"/></g><g fill="currentColor" stroke="none" transform="translate(2.400 7.557) scale(0.04727) translate(-0.000 -173.205)"><circle cx="287.18" cy="344.30" r="31.60"/><circle cx="190.89" cy="353.91" r="27.25"/><circle cx="378.48" cy="353.91" r="27.26"/><circle cx="106.69" cy="246.99" r="19.04"/><circle cx="79.98" cy="273.69" r="19.04"/><circle cx="106.68" cy="300.40" r="19.04"/><circle cx="133.40" cy="273.70" r="19.04"/><circle cx="190.89" cy="353.91" r="31.73"/><circle cx="287.18" cy="344.31" r="31.73"/><circle cx="466.50" cy="231.60" r="23.20"/><circle cx="378.48" cy="353.91" r="31.73"/><circle cx="426.41" cy="271.69" r="23.20"/><circle cx="466.50" cy="311.78" r="23.20"/><circle cx="506.59" cy="271.69" r="23.20"/></g></svg>',
+xbox: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="27.722" stroke-linejoin="round" stroke-linecap="round" transform="translate(2.400 6.869) scale(0.04689) translate(-0.000 -95.293)"><path d="M505.765,151.733c-16.255-10.392-4.528-16.329-21.353-29.193c-16.824-12.864-85.104-34.639-96.983-24.743 s-25.233,11.873-25.233,11.873h-72.112h-0.122h-72.118c0,0-13.36-1.977-25.233-11.873c-11.873-9.896-80.16,11.873-96.983,24.743 c-16.824,12.864-5.098,18.801-21.353,29.193C58.02,162.125,15.467,305.619,15.467,305.619s-55.417,159.824,43.544,179.12 c0,0,24.248-15.336,45.025-40.079c20.784-24.743,61.353-59.872,83.128-60.368c21.298-0.483,99.389-0.019,102.792,0l0,0 c0,0,0.024,0,0.061,0c0.043,0,0.062,0,0.062,0l0,0c3.403-0.019,81.494-0.483,102.792,0c21.769,0.496,62.345,35.625,83.128,60.368 s45.024,40.079,45.024,40.079c98.961-19.296,43.544-179.12,43.544-179.12S522.02,162.125,505.765,151.733z "/></g><g fill="none" stroke="currentColor" stroke-width="7.464" transform="translate(2.400 6.869) scale(0.04689) translate(-0.000 -95.293)"><circle cx="142.139" cy="211.08" r="50"/><circle cx="365.299" cy="300.67" r="50"/></g><g fill="currentColor" stroke="none" transform="translate(2.400 6.869) scale(0.04689) translate(-0.000 -95.293)"><circle cx="438.05" cy="174.00" r="24.89"/><circle cx="399.93" cy="212.09" r="24.89"/><circle cx="215.71" cy="305.46" r="31.99"/><circle cx="290.02" cy="148.20" r="29.84"/><circle cx="438.05" cy="252.19" r="24.89"/><circle cx="479.10" cy="212.10" r="24.89"/><circle cx="215.71" cy="305.46" r="31.99"/><circle cx="142.14" cy="211.08" r="29.00"/><circle cx="365.30" cy="300.67" r="29.00"/></g></svg>',
+wheel: '<svg viewBox="0 0 32 32" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="23.419" stroke-linejoin="round" stroke-linecap="round" transform="translate(2.400 2.400) scale(0.05551) translate(0.000 0.000)"><path d="M418.242,71.759C371.969,25.484,310.443,0,245,0C179.559,0,118.034,25.484,71.758,71.759C25.484,118.032,0,179.558,0,245 c0,65.441,25.484,126.967,71.758,173.241C118.034,464.516,179.559,490,245,490c65.443,0,126.969-25.484,173.242-71.759 S490,310.441,490,245C490,179.558,464.516,118.032,418.242,71.759z  M245,42.15c102.528,0,187.52,76.464,200.979,175.358 L306.29,179.714c-16.024-15.049-37.573-24.285-61.29-24.285s-45.266,9.235-61.29,24.285L44.021,217.509 C57.48,118.614,142.473,42.15,245,42.15z  M44.021,272.491l134.108,37.267l25.059,133.748 C120.11,426.027,55.6,357.562,44.021,272.491z  M245,292.068c-25.994,0-47.068-21.073-47.068-47.068s21.074-47.068,47.068-47.068 s47.066,21.073,47.066,47.068S270.994,292.068,245,292.068z  M286.814,443.506l25.058-133.748l134.106-37.267 C434.401,357.562,369.89,426.027,286.814,443.506z"/></g><g fill="currentColor" stroke="none" transform="translate(2.400 2.400) scale(0.05551) translate(0.000 0.000)"></g></svg>',
 mouse: PI('<rect x="8.5" y="3" width="15" height="26" rx="7.5"/><path d="M16 3v10M8.5 13h15"/>'),
 keyboard: PI('<rect x="2" y="8" width="28" height="16" rx="3"/><path d="M7 13h1.5M11.5 13h1.5M16 13h1.5M20.5 13h1.5M25 13h.5M7 17h1.5M11.5 17h1.5M16 17h1.5M20.5 17h4M10 20.6h12"/>'),
 screen: PI('<rect x="3" y="5" width="26" height="17" rx="2.5"/><path d="M11 27h10M16 22v5"/><circle cx="16" cy="13.5" r="3.2" fill="currentColor" fill-opacity=".35"/>'),
@@ -3913,6 +4027,13 @@ function pickIcon(sel, v) {
 if (sel.id === 'player') { const c = PLAYERS[(+v - 1) % PLAYERS.length].acc; return PI('<circle cx="16" cy="16" r="12.5" fill="' + c + '" stroke="currentColor" stroke-width="1.4"/><text x="16" y="21.4" text-anchor="middle" font-size="14" font-weight="700" fill="#11141c" stroke="none" font-family="HSHNum,system-ui,sans-serif">' + v + '</text>'); }
 const m = PICK_ICONS[sel.id]; return m && m[v] || '';
 }
+// آیکون داخل select های نوع دسته و پلیر (همون آیکون‌های پنجره‌ی انتخاب)
+function syncSelIcons() {
+for (const [sid, iid] of [['padType', 'padIcon'], ['player', 'plIcon']]) {
+const sel = document.getElementById(sid), el = document.getElementById(iid);
+if (sel && el) el.innerHTML = pickIcon(sel, sel.value) || '';
+}
+}
 var pickCur = null;
 const pickBox = $('#pickBox'), pickList = $('#pickList');
 function closePick() { pickBox.classList.remove('open'); pickCur = null; }
@@ -3940,6 +4061,7 @@ sel.addEventListener('click', ev => { ev.preventDefault(); openPick(sel); });
 sel.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openPick(sel); } });
 });
 pickBox.onclick = e => { if (e.target === pickBox) closePick(); };
+syncSelIcons();
 
 // ---- دکمه‌ی برگشتِ گوشی (برنامه‌ی اندروید این تابع رو صدا میزنه): بالاترین پنل بازِ صفحه رو میبنده؛ اگه چیزی باز نبود false
 window.hshBack = function () {

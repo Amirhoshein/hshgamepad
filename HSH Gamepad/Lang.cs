@@ -18,6 +18,8 @@ public sealed class LangInfo
     public string Name = "";        // اسم زبان به خود همون زبان، مثلاً «فارسی»
     public string English = "";     // اسم انگلیسی، مثلاً Persian
     public bool Rtl;                // راست‌به‌چپ؟
+    public bool Remote;             // فقط تو گیت‌هاب هست و هنوز دانلود نشده (تو پنجره‌ی Language خاکستری با دکمه‌ی دانلود)
+    public string RemoteFile = "";   // اسم فایل تو مخزن گیت‌هاب (مثلاً fr.json)
     public string Path = "";        // آدرس فایل (برای زبان داخل exe خالیه)
     public int Count;               // تعداد متن‌های فایل
     public int Missing;

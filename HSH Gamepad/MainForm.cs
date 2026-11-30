@@ -41,6 +41,7 @@ public sealed class MainForm : Form
     private readonly CheckBox _autoChk;
     private readonly CheckBox _inputChk;
     private readonly CheckBox _micChk;
+    private readonly CheckBox _startChk;
     private readonly Label _audLbl;
     private readonly ComboBox _audCombo;
     private bool _audBusy;
@@ -317,6 +318,17 @@ public sealed class MainForm : Form
         _tip.SetToolTip(_micChk, L.T("main.MicAlwaysTip"));
         var rowMic = SettingsRow(S(40));
         rowMic.Controls.Add(_micChk);
+        _startChk = new BigCheck(S(22), S(8), cCell, cMuted, cAccent, cBg)
+        {
+            Text = L.T("main.StartWithWindows"),
+            AutoSize = true,
+            ForeColor = cFg,
+            Checked = settings.Startup,
+            Margin = new Padding(S(6), S(2), S(6), 0),
+        };
+        _tip.SetToolTip(_startChk, L.T("main.StartWithWindowsTip"));
+        var rowStart = SettingsRow(S(40));
+        rowStart.Controls.Add(_startChk);
 
         _keyChk = new BigCheck(S(22), S(8), cCell, cMuted, cAccent, cBg)
         {
@@ -390,7 +402,7 @@ public sealed class MainForm : Form
         var separator = new Panel { Height = Math.Max(1, S(1)), BackColor = cGrid, Margin = new Padding(0, S(8), 0, S(4)) };
 
         _settingsForm = new SettingsForm(_k, Icon,
-            new Control[] { rowAuto, rowInput, rowMic, rowAudLbl, rowAud, separator, rowKey, rowBan, rowTries, rowMinutes }, ShowLanguage);
+            new Control[] { rowAuto, rowInput, rowMic, rowStart, rowAudLbl, rowAud, separator, rowKey, rowBan, rowTries, rowMinutes }, ShowLanguage);
 
         // دو دکمه‌ی آیکونی پایین سمت چپ: تلگرام (چپ) و گیت‌هاب (سمت راستش)
         int ib = S(32), ig = S(6), ic = S(28);      // دکمه ۳۲، آیکون ۲۸ پیکسل؛ وسط‌چینِ عمودی با ردیف چک‌باکس
@@ -422,6 +434,7 @@ public sealed class MainForm : Form
         _autoNum.ValueChanged += (_, _) => ApplySettings();
         _inputChk.CheckedChanged += (_, _) => ApplySettings();
         _micChk.CheckedChanged += (_, _) => ApplySettings();
+        _startChk.CheckedChanged += (_, _) => ApplySettings();
         _keyChk.CheckedChanged += (_, _) =>
         {
             if (_keyChk.Checked) _banChk.Checked = true;
@@ -1094,6 +1107,7 @@ public sealed class MainForm : Form
         _hub.AllowInput = _settings.AllowInput;
         if (!_settings.AllowInput) InputInjector.ReleaseAll();
         if (_settings.MicAlways != _micChk.Checked) { _settings.MicAlways = _micChk.Checked; MicBridge.SetAlways(_settings.MicAlways); }
+        if (_settings.Startup != _startChk.Checked) { _settings.Startup = _startChk.Checked; bool su = _settings.Startup; System.Threading.ThreadPool.QueueUserWorkItem(_ => StartupTask.Apply(su)); }
         _settings.Save();
     }
 
@@ -1132,6 +1146,8 @@ public sealed class MainForm : Form
         _tip.SetToolTip(_inputChk, L.T("main.OnlyWorksWhilePlayer1s"));
         _micChk.Text = L.T("main.MicAlways");
         _tip.SetToolTip(_micChk, L.T("main.MicAlwaysTip"));
+        _startChk.Text = L.T("main.StartWithWindows");
+        _tip.SetToolTip(_startChk, L.T("main.StartWithWindowsTip"));
         _keyChk.Text = L.T("main.AccessKey");
         _tip.SetToolTip(_keyChk, L.T("main.AccessKeyTip"));
         _tip.SetToolTip(_keyBox.Input, L.T("main.AccessKeyTip"));

@@ -1,6 +1,9 @@
 // HSH Gamepad | Telegram: @HSHGamepad
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
@@ -22,12 +25,17 @@ internal sealed class LanguageForm : Form
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+    private const int EM_SETCUEBANNER = 0x1501;
+
     private readonly float _k;
     private readonly AppSettings _settings;
     private readonly Label _title;
     private readonly Label _hint;
     private readonly Label _path;
     private readonly LangList _list;
+    private readonly TextBox _search;      // نوار جستجو بالای لیست
     private readonly Button _import;
     private readonly Button _export;
     private readonly Button _folder;
@@ -35,6 +43,10 @@ internal sealed class LanguageForm : Form
     private readonly Panel _head;
     private readonly Font _hintFont = new Font("Segoe UI", 9f);
     private readonly int _baseHeight;
+    private List<LangInfo> _remote = new List<LangInfo>();      // زبان‌های گیت‌هاب
+    private int _remoteState;                                   // 0 = پیامی نیست، 1 = در حال گرفتن لیست، 2 = خطا
+    private bool _remoteLoading, _closed;
+    private readonly HashSet<string> _busy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);     // زبان‌هایی که در حال دانلودن
 
     private int S(int px) { return (int)Math.Round(px * _k); }
 
@@ -115,7 +127,25 @@ internal sealed class LanguageForm : Form
         _list.DragEnter += (_, e) => { e.Effect = DroppedFiles(e).Length > 0 ? DragDropEffects.Copy : DragDropEffects.None; };
         _list.DragDrop += (_, e) => { var f = DroppedFiles(e); if (f.Length > 0) ImportFiles(f); };
         _list.Picked += info => Pick(info);
+        _list.DownloadRequested += DownloadLang;
+        _list.RetryRequested += LoadRemote;
         mid.Controls.Add(_list);
+
+        // نوار جستجو: روی اسم محلی، اسم انگلیسی و کد زبان فیلتر میکنه
+        var searchHost = new Panel { Dock = DockStyle.Top, Height = S(40), BackColor = cPanel, Padding = new Padding(0, S(2), 0, S(8)) };
+        _search = new TextBox
+        {
+            Dock = DockStyle.Top,
+            BorderStyle = BorderStyle.FixedSingle,
+            BackColor = cCell,
+            ForeColor = cFg,
+            Font = new Font("Segoe UI", 10f),
+            MaxLength = 40,
+        };
+        _search.TextChanged += (_, _) => RefreshItems();
+        _search.HandleCreated += (_, _) => SetCue();
+        searchHost.Controls.Add(_search);
+        mid.Controls.Add(searchHost);
 
         Controls.Add(mid);      // اول Fill بعد لبه‌ها
         Controls.Add(foot);
@@ -129,7 +159,8 @@ internal sealed class LanguageForm : Form
             catch { }
         };
         L.Changed += _onLangChanged;
-        FormClosed += (_, _) => L.Changed -= _onLangChanged;
+        FormClosed += (_, _) => { _closed = true; L.Changed -= _onLangChanged; };
+        Shown += (_, _) => LoadRemote();
     }
 
     private Button MakeButton(int left, int top, int w, int h)
@@ -157,8 +188,24 @@ internal sealed class LanguageForm : Form
         _import.Text = L.T("lang.import");
         _export.Text = L.T("lang.export");
         _folder.Text = L.T("lang.folder");
+        _search.RightToLeft = rtl;
+        SetCue();
         LayoutHint();
-        _list.SetItems(L.Languages(), L.Code);
+        RefreshItems();
+    }
+
+    /// <summary>متن راهنمای خاکستری داخل نوار جستجو (وقتی خالیه)</summary>
+    private void SetCue()
+    {
+        try { if (_search.IsHandleCreated) SendMessage(_search.Handle, EM_SETCUEBANNER, IntPtr.Zero, L.T("lang.search")); }
+        catch { }
+    }
+
+    private static bool Matches(LangInfo i, string q)
+    {
+        return i.Name.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0
+            || i.English.IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0
+            || i.Code.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0;
     }
 
     private void LayoutHint()
@@ -174,6 +221,76 @@ internal sealed class LanguageForm : Form
         int grow = Math.Max(0, headH - S(104));
         _head.Height = Math.Max(S(104), headH);
         ClientSize = new Size(ClientSize.Width, _baseHeight + grow);
+    }
+
+    /// <summary>زبان‌های نصب‌شده + (خاکستری) زبان‌های گیت‌هاب که هنوز نصب نیستن</summary>
+    private void RefreshItems()
+    {
+        var inst = L.Languages();
+        var items = new List<LangInfo>(inst);
+        foreach (var r in _remote)
+            if (!inst.Any(i => i.Code.Equals(r.Code, StringComparison.OrdinalIgnoreCase))) items.Add(r);
+        string q = (_search.Text ?? "").Trim();
+        if (q.Length > 0) items = items.Where(i => Matches(i, q)).ToList();
+        _list.SetItems(items, L.Code);
+        string status = _remoteState == 1 ? L.T("lang.loadingList") : _remoteState == 2 ? L.T("lang.listFail") : "";
+        if (status.Length == 0 && q.Length > 0 && items.Count == 0) status = L.T("lang.noResults");
+        _list.SetStatus(status, _remoteState == 2);
+    }
+
+    private async void LoadRemote()
+    {
+        if (_remoteLoading) return;
+        _remoteLoading = true; _remoteState = 1;
+        RefreshItems();
+        try
+        {
+            var list = await LangRepo.ListAsync();
+            if (_closed) return;
+            _remote = list; _remoteState = 0;
+        }
+        catch
+        {
+            if (_closed) return;
+            _remoteState = 2;
+        }
+        finally { _remoteLoading = false; }
+        RefreshItems();
+    }
+
+    private async void DownloadLang(LangInfo info)
+    {
+        if (!_busy.Add(info.Code)) return;
+        _list.SetBusy(_busy);
+        string? tmp = null;
+        try
+        {
+            // درصد پیشرفت روی دکمه‌ی همین زبان (بعد از await به ترد UI برمیگردیم)
+            string code = info.Code;
+            string text = await LangRepo.DownloadAsync(info.RemoteFile, p => _list.SetProgress(code, p));
+            if (_closed) return;
+            tmp = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "hsh-lang-" + Guid.NewGuid().ToString("N") + ".json");
+            File.WriteAllText(tmp, text, new UTF8Encoding(false));
+            LangInfo got;
+            ImportResult r = L.Import(tmp, false, out got);       // ساختار فایل (meta + strings) همون‌جا چک میشه
+            if (r == ImportResult.Exists && Msg(L.F("lang.importExists", got.Name), MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                r = L.Import(tmp, true, out got);
+            if (r != ImportResult.Ok && r != ImportResult.Exists)
+                Msg(info.RemoteFile + "\n\n" + L.T(r == ImportResult.Invalid ? "lang.importBad" : "lang.importFail"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        catch
+        {
+            if (!_closed) Msg(info.RemoteFile + "\n\n" + L.T("lang.downloadFail"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        finally
+        {
+            _busy.Remove(info.Code);
+            _list.SetProgress(info.Code, -2);       // -2 = تمام شد؛ درصد پاک میشه
+            try { if (tmp != null) File.Delete(tmp); } catch { }
+        }
+        if (_closed) return;
+        _list.SetBusy(_busy);
+        RefreshItems();     // دانلود شد: ردیف از خاکستری درمیاد و مثل بقیه قابل انتخابه
     }
 
     private void Pick(LangInfo info)
@@ -224,7 +341,7 @@ internal sealed class LanguageForm : Form
         }
         if (added.Count > 0)
         {
-            _list.SetItems(L.Languages(), L.Code);
+            RefreshItems();
             Msg(L.F("lang.importOk", string.Join(", ", added.ToArray())), MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
@@ -294,8 +411,15 @@ internal sealed class LanguageForm : Form
         private int _hover = -1;
         private int _sel = -1;
         private int _scroll;
+        private static readonly Color cDim = Color.FromArgb(94, 104, 135);
+        private HashSet<string> _busy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> _progress = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private string _status = "";
+        private bool _statusClick;
 
         public event Action<LangInfo>? Picked;
+        public event Action<LangInfo>? DownloadRequested;
+        public event Action? RetryRequested;
 
         public LangList(float k)
         {
@@ -307,6 +431,52 @@ internal sealed class LanguageForm : Form
 
         private int S(int px) { return (int)Math.Round(px * _k); }
         private int RowH { get { return S(58); } }
+        private int RowCount { get { return _items.Count + (string.IsNullOrEmpty(_status) ? 0 : 1); } }
+        private Rectangle RowRect(int i) { return new Rectangle(0, i * RowH - _scroll, Width - 1, RowH - S(8)); }
+
+        /// <summary>دکمه‌ی دانلود سمت راست ردیف‌های خاکستری</summary>
+        private Rectangle DlRect(Rectangle row, bool busy)
+        {
+            // وقتی در حال دانلوده، عرض دکمه ثابته (به اندازه‌ی «100%») تا با رسیدن درصد ها تکون نخوره
+            var sz = TextRenderer.MeasureText(busy ? "100%" : L.T("lang.download"), _badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+            int w = sz.Width + S(28), h = S(28);
+            return new Rectangle(row.Right - S(14) - w, row.Top + (row.Height - h) / 2, w, h);
+        }
+
+        private bool StatusHit(Point p)
+        {
+            return !string.IsNullOrEmpty(_status) && p.Y >= 0 && (p.Y + _scroll) / RowH == _items.Count;
+        }
+
+        public void SetBusy(HashSet<string> busy)
+        {
+            _busy = new HashSet<string>(busy, StringComparer.OrdinalIgnoreCase);
+            Invalidate();
+        }
+
+        /// <summary>درصد دانلود یک زبان: 0..100 = درصد، -1 = بدون درصد (حجم معلوم نیست)، -2 = تمام شد</summary>
+        public void SetProgress(string code, int pct)
+        {
+            if (pct == -2) _progress.Remove(code);
+            else _progress[code] = pct;
+            Invalidate();
+        }
+
+        private string BusyText(string code)
+        {
+            int p;
+            if (_progress.TryGetValue(code, out p) && p >= 0) return p.ToString(System.Globalization.CultureInfo.InvariantCulture) + "%";
+            return "\u2026";
+        }
+
+        /// <summary>پیام ته لیست (در حال گرفتن لیست / خطا)؛ clickable = با کلیک دوباره تلاش میکنه</summary>
+        public void SetStatus(string text, bool clickable)
+        {
+            _status = text ?? "";
+            _statusClick = clickable && _status.Length > 0;
+            ClampScroll();
+            Invalidate();
+        }
 
         public LangInfo? Selected
         {
@@ -334,7 +504,7 @@ internal sealed class LanguageForm : Form
 
         private void ClampScroll()
         {
-            int max = Math.Max(0, _items.Count * RowH - Height);
+            int max = Math.Max(0, RowCount * RowH - Height);
             if (_scroll > max) _scroll = max;
             if (_scroll < 0) _scroll = 0;
         }
@@ -361,8 +531,9 @@ internal sealed class LanguageForm : Form
                 if (r.Bottom < 0 || r.Top > Height) continue;
                 bool active = info.Code.Equals(_active, StringComparison.OrdinalIgnoreCase);
 
-                Color fill = i == _hover ? Color.FromArgb(33, 40, 60) : cCell;
-                Color border = active ? cAccent : cGrid;
+                bool remote = info.Remote;
+                Color fill = remote ? Color.FromArgb(21, 25, 36) : i == _hover ? Color.FromArgb(33, 40, 60) : cCell;
+                Color border = remote ? Color.FromArgb(34, 40, 58) : active ? cAccent : cGrid;
                 using (var path = RoundRect(r, rad))
                 {
                     using (var br = new SolidBrush(fill)) g.FillPath(br, path);
@@ -372,7 +543,7 @@ internal sealed class LanguageForm : Form
                 // دایره‌ی انتخاب (پر = زبان فعلی)
                 int cy = r.Top + r.Height / 2;
                 var circle = new Rectangle(r.Left + pad, cy - dot / 2, dot, dot);
-                using (var pen = new Pen(active ? cAccent : cMuted, 2f)) g.DrawEllipse(pen, circle);
+                using (var pen = new Pen(remote ? cDim : active ? cAccent : cMuted, 2f)) g.DrawEllipse(pen, circle);
                 if (active)
                 {
                     int inner = dot - S(10);
@@ -381,13 +552,30 @@ internal sealed class LanguageForm : Form
                 }
 
                 // برچسب RTL / LTR سمت راست
-                string badge = info.Rtl ? "RTL" : "LTR";
-                var bsz = TextRenderer.MeasureText(g, badge, _badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
-                var brect = new Rectangle(r.Right - pad - bsz.Width - S(14), cy - (bsz.Height + S(6)) / 2, bsz.Width + S(14), bsz.Height + S(6));
-                using (var bp = RoundRect(brect, S(6)))
-                using (var pen = new Pen(cGrid, 1f))
-                    g.DrawPath(pen, bp);
-                TextRenderer.DrawText(g, badge, _badgeFont, brect, cMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                Rectangle brect;
+                if (remote)
+                {
+                    // زبان فقط تو گیت‌هابه: به‌جای برچسب RTL/LTR دکمه‌ی دانلود
+                    bool busy = _busy.Contains(info.Code);
+                    brect = DlRect(r, busy);
+                    using (var dp = RoundRect(brect, S(7)))
+                    {
+                        using (var br = new SolidBrush(Color.FromArgb(28, 36, 58))) g.FillPath(br, dp);
+                        using (var pen = new Pen(busy ? cGrid : cAccent, 1f)) g.DrawPath(pen, dp);
+                    }
+                    TextRenderer.DrawText(g, busy ? BusyText(info.Code) : L.T("lang.download"), _badgeFont, brect, busy ? cMuted : cAccent,
+                        TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+                }
+                else
+                {
+                    string badge = info.Rtl ? "RTL" : "LTR";
+                    var bsz = TextRenderer.MeasureText(g, badge, _badgeFont, new Size(int.MaxValue, int.MaxValue), TextFormatFlags.NoPadding);
+                    brect = new Rectangle(r.Right - pad - bsz.Width - S(14), cy - (bsz.Height + S(6)) / 2, bsz.Width + S(14), bsz.Height + S(6));
+                    using (var bp = RoundRect(brect, S(6)))
+                    using (var pen = new Pen(cGrid, 1f))
+                        g.DrawPath(pen, bp);
+                    TextRenderer.DrawText(g, badge, _badgeFont, brect, cMuted, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+                }
 
                 int textEnd = brect.Left;
                 if (!info.Complete)
@@ -407,11 +595,18 @@ internal sealed class LanguageForm : Form
                 int tx = circle.Right + S(14);
                 int tw = textEnd - tx - S(10);
                 var nameRect = new Rectangle(tx, r.Top + S(7), Math.Max(10, tw), S(26));
-                TextRenderer.DrawText(g, info.Name, _nameFont, nameRect, cFg, flags);
+                TextRenderer.DrawText(g, info.Name, _nameFont, nameRect, remote ? cMuted : cFg, flags);
 
                 string sub = (info.English.Length > 0 ? info.English + "  ·  " : "") + info.Code;
                 var subRect = new Rectangle(tx, r.Top + S(7) + S(26), Math.Max(10, tw), S(18));
-                TextRenderer.DrawText(g, sub, _subFont, subRect, cMuted, flags);
+                TextRenderer.DrawText(g, sub, _subFont, subRect, remote ? cDim : cMuted, flags);
+            }
+
+            if (!string.IsNullOrEmpty(_status))
+            {
+                var sr = new Rectangle(0, _items.Count * rh - _scroll, Width - 1, rh - gapY);
+                TextRenderer.DrawText(g, _status, _subFont, sr, _statusClick ? cWarn : cMuted,
+                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
             }
         }
 
@@ -431,12 +626,13 @@ internal sealed class LanguageForm : Form
         {
             base.OnMouseMove(e);
             int h = HitTest(e.Location);
+            bool onBtn = h >= 0 && _items[h].Remote && DlRect(RowRect(h), _busy.Contains(_items[h].Code)).Contains(e.Location);
+            Cursor = (h >= 0 && !_items[h].Remote) || onBtn || (_statusClick && StatusHit(e.Location)) ? Cursors.Hand : Cursors.Default;
             if (h != _hover)
             {
                 _hover = h;
-                Cursor = h >= 0 ? Cursors.Hand : Cursors.Default;
                 var info = h >= 0 ? _items[h] : null;
-                _tip.SetToolTip(this, info != null && !info.Complete ? L.F("lang.incompleteTip", info.Missing) : "");
+                _tip.SetToolTip(this, info == null ? "" : info.Remote ? L.T("lang.downloadTip") : !info.Complete ? L.F("lang.incompleteTip", info.Missing) : "");
                 Invalidate();
             }
         }
@@ -452,7 +648,17 @@ internal sealed class LanguageForm : Form
             base.OnMouseClick(e);
             if (e.Button != MouseButtons.Left) return;
             int h = HitTest(e.Location);
-            if (h < 0) return;
+            if (h < 0)
+            {
+                if (_statusClick && StatusHit(e.Location)) { var rt = RetryRequested; if (rt != null) rt(); }
+                return;
+            }
+            if (_items[h].Remote)       // خاکستری: فقط دکمه‌ی دانلودش کار میکنه
+            {
+                var ri = _items[h];
+                if (!_busy.Contains(ri.Code) && DlRect(RowRect(h), false).Contains(e.Location)) { var dr = DownloadRequested; if (dr != null) dr(ri); }
+                return;
+            }
             _sel = h;
             Invalidate();
             var cb = Picked;

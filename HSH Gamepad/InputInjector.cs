@@ -55,6 +55,7 @@ public static class InputInjector
             ["ControlRight"] = 0x11D, ["AltRight"] = 0x138, ["MetaLeft"] = 0x15B, ["MetaRight"] = 0x15C,
             ["Delete"] = 0x153, ["Insert"] = 0x152, ["Home"] = 0x147, ["End"] = 0x14F, ["PageUp"] = 0x149, ["PageDown"] = 0x151,
             ["ArrowUp"] = 0x148, ["ArrowLeft"] = 0x14B, ["ArrowRight"] = 0x14D, ["ArrowDown"] = 0x150,
+            ["MediaTrackNext"] = 0x119, ["MediaTrackPrevious"] = 0x110, ["MediaPlayPause"] = 0x122, ["AudioVolumeUp"] = 0x130, ["AudioVolumeDown"] = 0x12E,   // کلیدهای مدیا (E0 xx)
         };
         const string row1 = "QWERTYUIOP", row2 = "ASDFGHJKL", row3 = "ZXCVBNM";
         for (int i = 0; i < row1.Length; i++) k["Key" + row1[i]] = 0x10 + i;

@@ -15,6 +15,9 @@ public sealed class AppSettings
     /// <summary>اجازه‌ی ماوس و کیبورد از گوشی (فقط پلیر ۱؛ پیش‌فرض روشن)</summary>
     public bool AllowInput { get; set; } = true;
 
+    /// <summary>اجرا همراه ویندوز، بدون پنجره و فقط تو tray (پیش‌فرض روشن)</summary>
+    public bool Startup { get; set; } = true;
+
     /// <summary>میکروفون مجازی همیشه تو ویندوز وصل بمونه (حتی با برنامه‌ی بسته و بعد از ریستارت)؛ خاموش = فقط وقتی گوشی (پلیر ۱) روشنش کرده</summary>
     public bool MicAlways { get; set; } = false;
 

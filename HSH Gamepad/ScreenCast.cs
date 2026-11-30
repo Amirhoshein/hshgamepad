@@ -126,6 +126,15 @@ public static class ScreenCast
             return;
         }
 
+        // تایپ متن با کیبرد گوشی: تو هر سه حالت ورودی (ماوس / کیبرد / نمایشگر لمسی) برای پلیر ۱
+        if (cmd == "tx" && p.Length == 2 && hub.AllowInput && InputInjector.IsInputMode(conn.Mode) && conn.Slot != null && conn.Slot.N == 1)
+        {
+            string txt;
+            try { txt = Uri.UnescapeDataString(p[1]); } catch { return; }
+            InputInjector.TypeText(txt);
+            return;
+        }
+
         // بقیه فقط تو حالت «نمایشگر لمسی» برای پلیر ۱ و وقتی سرور اجازه داده
         if (!hub.AllowInput || conn.Mode != "screen" || conn.Slot == null || conn.Slot.N != 1) return;
 
