@@ -20,10 +20,17 @@
       "importOk": "La langue « {0} » a été ajoutée.",
       "importBad": "Ce fichier n'est pas valide. Il doit s'agir d'un fichier JSON avec une section « meta » (contenant code et name) et une section « strings ».",
       "importFail": "Le fichier n'a pas pu être lu ou copié.",
+      "download": "Télécharger",
+      "downloadTip": "Pas encore installée. Cliquez sur Télécharger pour la récupérer depuis GitHub.",
+      "loadingList": "Chargement des langues disponibles…",
+      "listFail": "Impossible de charger la liste des autres langues (vérifiez votre connexion internet). Cliquez pour réessayer.",
+      "downloadFail": "Le fichier de langue n'a pas pu être téléchargé. Vérifiez votre connexion internet et réessayez.",
       "exportOk": "Le fichier de langue a été enregistré.",
       "exportFail": "Le fichier n'a pas pu être enregistré.",
       "incomplete": "{0} manquants",
-      "incompleteTip": "Ce fichier de langue est incomplet : {0} textes manquent et sont affichés en anglais."
+      "incompleteTip": "Ce fichier de langue est incomplet : {0} textes manquent et sont affichés en anglais.",
+      "search": "Rechercher une langue…",
+      "noResults": "Aucune langue trouvée"
     },
     "app": {
       "vigem": "Le pilote ViGEmBus est introuvable ou n'a pas pu démarrer :\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "Activé : le micro reste dans Windows même si l'application est fermée ou si le PC redémarre. Désactivé : il n'apparaît que lorsqu'un téléphone (joueur 1) l'active.",
       "MicAlways": "Garder le micro virtuel toujours connecté",
+      "StartWithWindows": "Démarrer avec Windows (masqué dans la zone de notification)",
+      "StartWithWindowsTip": "Activé : l'application démarre automatiquement à l'ouverture de session Windows, sans fenêtre — seulement l'icône de la zone de notification. Cliquez sur l'icône pour l'ouvrir.",
       "EnterTheAddressBelowIn": "Saisis l'adresse ci-dessous dans le navigateur de ton téléphone pour te connecter",
       "Copy": "Copier",
       "Copied": "Copié ✓",

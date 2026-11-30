@@ -20,10 +20,17 @@
       "importOk": "已添加语言“{0}”。",
       "importBad": "此文件无效。它必须是包含 meta 部分（含 code 和 name）和 strings 部分的 JSON 文件。",
       "importFail": "无法读取或复制该文件。",
+      "download": "下载",
+      "downloadTip": "尚未安装。点击“下载”从 GitHub 获取。",
+      "loadingList": "正在加载可用语言…",
+      "listFail": "无法加载更多语言的列表（请检查网络连接）。点击重试。",
+      "downloadFail": "无法下载语言文件。请检查网络连接后重试。",
       "exportOk": "语言文件已保存。",
       "exportFail": "无法保存该文件。",
       "incomplete": "缺少 {0} 项",
-      "incompleteTip": "此语言文件不完整：缺少 {0} 条文本，将以英语显示。"
+      "incompleteTip": "此语言文件不完整：缺少 {0} 条文本，将以英语显示。",
+      "search": "搜索语言…",
+      "noResults": "未找到语言"
     },
     "app": {
       "vigem": "未找到 ViGEmBus 驱动，或驱动启动失败：\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "开启：即使应用关闭或电脑重启，麦克风仍保留在 Windows 中。关闭：仅在手机（玩家1）开启时显示。",
       "MicAlways": "始终保持虚拟麦克风连接",
+      "StartWithWindows": "随 Windows 启动（隐藏在托盘）",
+      "StartWithWindowsTip": "开启：登录 Windows 时自动启动，不显示窗口，仅在托盘显示图标。点击托盘图标即可打开。",
       "EnterTheAddressBelowIn": "在手机浏览器中输入下面的地址即可连接",
       "Copy": "复制",
       "Copied": "已复制 ✓",

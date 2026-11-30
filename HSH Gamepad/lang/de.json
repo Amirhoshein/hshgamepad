@@ -20,10 +20,17 @@
       "importOk": "Die Sprache „{0}“ wurde hinzugefügt.",
       "importBad": "Diese Datei ist ungültig. Sie muss eine JSON-Datei mit einem Abschnitt „meta“ (mit code und name) und einem Abschnitt „strings“ sein.",
       "importFail": "Die Datei konnte nicht gelesen oder kopiert werden.",
+      "download": "Herunterladen",
+      "downloadTip": "Noch nicht installiert. Mit „Herunterladen“ von GitHub holen.",
+      "loadingList": "Verfügbare Sprachen werden geladen…",
+      "listFail": "Die Liste weiterer Sprachen konnte nicht geladen werden (Internetverbindung prüfen). Zum Wiederholen klicken.",
+      "downloadFail": "Die Sprachdatei konnte nicht heruntergeladen werden. Internetverbindung prüfen und erneut versuchen.",
       "exportOk": "Die Sprachdatei wurde gespeichert.",
       "exportFail": "Die Datei konnte nicht gespeichert werden.",
       "incomplete": "{0} fehlen",
-      "incompleteTip": "Diese Sprachdatei ist unvollständig: {0} Texte fehlen und werden stattdessen auf Englisch angezeigt."
+      "incompleteTip": "Diese Sprachdatei ist unvollständig: {0} Texte fehlen und werden stattdessen auf Englisch angezeigt.",
+      "search": "Sprache suchen…",
+      "noResults": "Keine Sprache gefunden"
     },
     "app": {
       "vigem": "Der ViGEmBus-Treiber wurde nicht gefunden oder konnte nicht gestartet werden:\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "An: Das Mikrofon bleibt in Windows, auch wenn die App geschlossen ist oder der PC neu startet. Aus: Es erscheint nur, solange ein Handy (Spieler 1) es eingeschaltet hat.",
       "MicAlways": "Virtuelles Mikrofon immer verbunden lassen",
+      "StartWithWindows": "Mit Windows starten (versteckt im Infobereich)",
+      "StartWithWindowsTip": "An: Die App startet automatisch bei der Windows-Anmeldung, ohne Fenster – nur als Symbol im Infobereich. Zum Öffnen auf das Symbol klicken.",
       "EnterTheAddressBelowIn": "Gib die folgende Adresse im Browser deines Handys ein, um dich zu verbinden",
       "Copy": "Kopieren",
       "Copied": "Kopiert ✓",

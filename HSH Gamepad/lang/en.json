@@ -20,10 +20,17 @@
       "importOk": "The language \"{0}\" was added.",
       "importBad": "This file is not valid. It must be a json file with a meta section (including code and name) and a strings section.",
       "importFail": "The file could not be read or copied.",
+      "download": "Download",
+      "downloadTip": "Not installed yet. Click Download to get it from GitHub.",
+      "loadingList": "Loading available languages…",
+      "listFail": "Couldn't load the list of more languages (check your internet connection). Click to try again.",
+      "downloadFail": "The language file could not be downloaded. Check your internet connection and try again.",
       "exportOk": "The language file was saved.",
       "exportFail": "The file could not be saved.",
       "incomplete": "{0} missing",
-      "incompleteTip": "This language file is incomplete: {0} texts are missing and are shown in English instead."
+      "incompleteTip": "This language file is incomplete: {0} texts are missing and are shown in English instead.",
+      "search": "Search languages…",
+      "noResults": "No language found"
     },
     "app": {
       "vigem": "The ViGEmBus driver was not found or failed to start:\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "On: the microphone stays in Windows even when the app is closed or the PC restarts. Off: it appears only while a phone (player 1) has it turned on.",
       "MicAlways": "Keep the virtual microphone always connected",
+      "StartWithWindows": "Start with Windows (hidden in the tray)",
+      "StartWithWindowsTip": "On: the app starts automatically when you sign in to Windows, without a window — only the tray icon. Click the tray icon to open it.",
       "EnterTheAddressBelowIn": "Enter the address below in your phone's browser to connect",
       "Copy": "Copy",
       "Copied": "Copied ✓",

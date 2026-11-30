@@ -20,10 +20,17 @@
       "importOk": "“{0}” dili eklendi.",
       "importBad": "Bu dosya geçerli değil. İçinde meta bölümü (code ve name dahil) ve strings bölümü olan bir JSON dosyası olmalı.",
       "importFail": "Dosya okunamadı veya kopyalanamadı.",
+      "download": "İndir",
+      "downloadTip": "Henüz yüklü değil. GitHub'dan almak için İndir'e tıklayın.",
+      "loadingList": "Kullanılabilir diller yükleniyor…",
+      "listFail": "Diğer dillerin listesi yüklenemedi (internet bağlantınızı kontrol edin). Tekrar denemek için tıklayın.",
+      "downloadFail": "Dil dosyası indirilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.",
       "exportOk": "Dil dosyası kaydedildi.",
       "exportFail": "Dosya kaydedilemedi.",
       "incomplete": "{0} eksik",
-      "incompleteTip": "Bu dil dosyası eksik: {0} metin yok ve bunların yerine İngilizce gösteriliyor."
+      "incompleteTip": "Bu dil dosyası eksik: {0} metin yok ve bunların yerine İngilizce gösteriliyor.",
+      "search": "Dil ara…",
+      "noResults": "Dil bulunamadı"
     },
     "app": {
       "vigem": "ViGEmBus sürücüsü bulunamadı veya başlatılamadı:\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "Açık: Uygulama kapalıyken veya bilgisayar yeniden başlasa bile mikrofon Windows'ta kalır. Kapalı: Yalnızca bir telefon (oyuncu 1) açtığı sürece görünür.",
       "MicAlways": "Sanal mikrofonu her zaman bağlı tut",
+      "StartWithWindows": "Windows ile başlat (tepside gizli)",
+      "StartWithWindowsTip": "Açık: Windows'ta oturum açtığınızda uygulama pencere olmadan, yalnızca tepsi simgesiyle otomatik başlar. Açmak için simgeye tıklayın.",
       "EnterTheAddressBelowIn": "Bağlanmak için aşağıdaki adresi telefonunun tarayıcısına yaz",
       "Copy": "Kopyala",
       "Copied": "Kopyalandı ✓",

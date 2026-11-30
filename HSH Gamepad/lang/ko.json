@@ -20,10 +20,17 @@
       "importOk": "“{0}” 언어를 추가했습니다.",
       "importBad": "이 파일은 올바르지 않습니다. meta 섹션(code와 name 포함)과 strings 섹션이 있는 JSON 파일이어야 합니다.",
       "importFail": "파일을 읽거나 복사할 수 없었습니다.",
+      "download": "다운로드",
+      "downloadTip": "아직 설치되지 않았습니다. 다운로드를 누르면 GitHub에서 가져옵니다.",
+      "loadingList": "사용 가능한 언어를 불러오는 중…",
+      "listFail": "추가 언어 목록을 불러오지 못했습니다(인터넷 연결을 확인하세요). 클릭하면 다시 시도합니다.",
+      "downloadFail": "언어 파일을 다운로드하지 못했습니다. 인터넷 연결을 확인하고 다시 시도하세요.",
       "exportOk": "언어 파일을 저장했습니다.",
       "exportFail": "파일을 저장할 수 없었습니다.",
       "incomplete": "{0}개 누락",
-      "incompleteTip": "이 언어 파일은 불완전합니다. {0}개의 텍스트가 없어 영어로 표시됩니다."
+      "incompleteTip": "이 언어 파일은 불완전합니다. {0}개의 텍스트가 없어 영어로 표시됩니다.",
+      "search": "언어 검색…",
+      "noResults": "언어를 찾을 수 없습니다"
     },
     "app": {
       "vigem": "ViGEmBus 드라이버를 찾을 수 없거나 시작하지 못했습니다:\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "켜짐: 앱을 닫거나 PC를 다시 시작해도 마이크가 Windows에 남아 있습니다. 꺼짐: 휴대폰(플레이어 1)이 켠 동안만 표시됩니다.",
       "MicAlways": "가상 마이크를 항상 연결 상태로 유지",
+      "StartWithWindows": "Windows 시작 시 실행 (트레이에 숨김)",
+      "StartWithWindowsTip": "켜기: Windows에 로그인하면 창 없이 트레이 아이콘만 표시된 채 자동으로 실행됩니다. 아이콘을 클릭하면 열립니다.",
       "EnterTheAddressBelowIn": "연결하려면 아래 주소를 휴대폰 브라우저에 입력하세요",
       "Copy": "복사",
       "Copied": "복사됨 ✓",

@@ -20,10 +20,17 @@
       "importOk": "O idioma “{0}” foi adicionado.",
       "importBad": "Este arquivo não é válido. Ele precisa ser um arquivo JSON com uma seção “meta” (com code e name) e uma seção “strings”.",
       "importFail": "Não foi possível ler ou copiar o arquivo.",
+      "download": "Baixar",
+      "downloadTip": "Ainda não instalado. Clique em Baixar para obtê-lo do GitHub.",
+      "loadingList": "Carregando idiomas disponíveis…",
+      "listFail": "Não foi possível carregar a lista de mais idiomas (verifique sua conexão com a internet). Clique para tentar novamente.",
+      "downloadFail": "Não foi possível baixar o arquivo de idioma. Verifique sua conexão com a internet e tente novamente.",
       "exportOk": "O arquivo de idioma foi salvo.",
       "exportFail": "Não foi possível salvar o arquivo.",
       "incomplete": "Faltam {0}",
-      "incompleteTip": "Este arquivo de idioma está incompleto: faltam {0} textos, que aparecem em inglês."
+      "incompleteTip": "Este arquivo de idioma está incompleto: faltam {0} textos, que aparecem em inglês.",
+      "search": "Pesquisar idioma…",
+      "noResults": "Nenhum idioma encontrado"
     },
     "app": {
       "vigem": "O driver ViGEmBus não foi encontrado ou não conseguiu iniciar:\n{0}\n\n{1}",
@@ -35,6 +42,8 @@
     "main": {
       "MicAlwaysTip": "Ligado: o microfone permanece no Windows mesmo com o app fechado ou após reiniciar o PC. Desligado: só aparece enquanto um celular (jogador 1) o ativar.",
       "MicAlways": "Manter o microfone virtual sempre conectado",
+      "StartWithWindows": "Iniciar com o Windows (oculto na bandeja)",
+      "StartWithWindowsTip": "Ativado: o aplicativo inicia sozinho ao entrar no Windows, sem janela — apenas o ícone na bandeja. Clique no ícone para abri-lo.",
       "EnterTheAddressBelowIn": "Digite o endereço abaixo no navegador do seu celular para conectar",
       "Copy": "Copiar",
       "Copied": "Copiado ✓",
