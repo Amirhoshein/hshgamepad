@@ -25,7 +25,7 @@
 
 <br>
 
-[![Download for Windows](https://img.shields.io/badge/_-Download_Now-2ea44f?style=for-the-badge)](https://github.com/Amirhoshein/hshgamepad/releases/latest)
+[![Download for Windows](https://img.shields.io/badge/_-Download_Now-2ea44f?style=for-the-badge)](https://amirhoshein.github.io/hshgamepad)
 [![Donate Us](https://img.shields.io/badge/_-Donate_Us-b0b?style=for-the-badge)](https://donito.me/HSHGamepad)
 </div>
 
