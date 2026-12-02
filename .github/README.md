@@ -40,7 +40,15 @@
 - 🎤 **Phone as a PC microphone**
 - 🛠️ **Layout editor** with macros, ready-made themes, layout / theme **JSON**, and saving them **on the PC**
 - 📱 **Optional Android app** that finds your PC, scans the QR and plays fullscreen (or just use the browser)
-- 🌍 **94 languages** (more can be downloaded inside the app) · 🔐 **secret address + auto ban** · ⚡ **2–6 ms** latency over Wi-Fi or USB
+- 🔐 **secret address + auto ban** · ⚡ **2–6 ms** latency over Wi-Fi or USB
+<details>
+<summary>🌍 <b>94+ languages</b></summary>
+
+  ```
+af , am , ar , as , az , be , bg , bn , bs , ca , ceb , ckb , cs , cy , da , de , el , en , es , et , eu , fa , fi , fil , fr , ga , gl , gu , ha , he , hi , hr , hu , hy , id , ig , is , it , ja , jv , ka , kk , km , kn , ko , ku , ky , lo , lt , lv , mg , mk , ml , mn , mr , ms , my , nb , ne , nl , or , pa , pl , ps , pt-BR , pt , ro , ru , si , sk , sl , so , sq , sr , su , sv , sw , ta , te , tg , th , tk , tr , tt , ug , uk , ur , uz , vi , xh , yo , zh-TW , zh , zu
+```
+</details>
+
 
 **Contents:** [Quick Start](#en-quickstart) · [What's New](#en-new-107) · [Android App](#en-android) · [Features](#en-features) · [Latency](#en-latency) · [Macros](#en-macros) · [Install & Use](#en-install) · [FAQ](#en-faq) · [Roadmap](#en-roadmap)
 
