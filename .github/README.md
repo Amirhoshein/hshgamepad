@@ -12,7 +12,7 @@
 ![Players](https://img.shields.io/badge/players-up%20to%209-brightgreen)
 ![Latency](https://img.shields.io/badge/latency-2--6%20ms-orange)
 ![Gyroscope](https://img.shields.io/badge/gyroscope-supported-purple)
-![Languages](https://img.shields.io/badge/languages-39%2B-teal)
+![Languages](https://img.shields.io/badge/languages-94%2B-teal)
 ![Touch Screen](https://img.shields.io/badge/phone%20as%20monitor-new-red)
 ![Android App](https://img.shields.io/badge/Android-APK-3DDC84)
 
@@ -40,7 +40,7 @@
 - 🎤 **Phone as a PC microphone**
 - 🛠️ **Layout editor** with macros, ready-made themes, layout / theme **JSON**, and saving them **on the PC**
 - 📱 **Optional Android app** that finds your PC, scans the QR and plays fullscreen (or just use the browser)
-- 🌍 **39 languages** (more can be downloaded inside the app) · 🔐 **secret address + auto ban** · ⚡ **2–6 ms** latency over Wi-Fi or USB
+- 🌍 **94 languages** (more can be downloaded inside the app) · 🔐 **secret address + auto ban** · ⚡ **2–6 ms** latency over Wi-Fi or USB
 
 **Contents:** [Quick Start](#en-quickstart) · [What's New](#en-new-107) · [Android App](#en-android) · [Features](#en-features) · [Latency](#en-latency) · [Macros](#en-macros) · [Install & Use](#en-install) · [FAQ](#en-faq) · [Roadmap](#en-roadmap)
 
@@ -55,7 +55,7 @@ Great for:
 - Using your phone's **gyroscope** for motion controls and as a **steering wheel** 🏎️
 - Controlling your PC's **mouse & keyboard** from the phone, like a laptop touchpad 🖱️
 - Seeing your PC screen **live on the phone** and using it as a **touch screen** 🖥️📱
-- Using the app in **your own language** (39 built-in) 🌍
+- Using the app in **your own language** (94 built-in) 🌍
 - Hearing your **PC's sound on the phone** and using the phone as a **PC microphone** 🔊🎤
 - Keeping the connection **private** with a secret address and automatic ban of guessers 🔐
 
