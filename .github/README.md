@@ -12,7 +12,7 @@
 ![Players](https://img.shields.io/badge/players-up%20to%209-brightgreen)
 ![Latency](https://img.shields.io/badge/latency-2--6%20ms-orange)
 ![Gyroscope](https://img.shields.io/badge/gyroscope-supported-purple)
-![Languages](https://img.shields.io/badge/languages-94%2B-teal)
+[![Languages](https://img.shields.io/badge/languages-94%2B-teal)](https://github.com/Amirhoshein/hshgamepad/tree/main/HSH%20Gamepad/lang)
 ![Touch Screen](https://img.shields.io/badge/phone%20as%20monitor-new-red)
 ![Android App](https://img.shields.io/badge/Android-APK-3DDC84)
 
