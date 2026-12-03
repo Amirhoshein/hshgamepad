@@ -98,7 +98,7 @@ Great for:
 - Using your phone's **gyroscope** for motion controls and as a **steering wheel** 🏎️
 - Controlling your PC's **mouse & keyboard** from the phone, like a laptop touchpad 🖱️
 - Seeing your PC screen **live on the phone** and using it as a **touch screen** 🖥️📱
-- Using the app in **your own language** (94 built-in) 🌍
+- Using the app in **your own language** (94+ available, more can be downloaded inside the app) 🌍
 - Hearing your **PC's sound on the phone** and using the phone as a **PC microphone** 🔊🎤
 - Keeping the connection **private** with a secret address and automatic ban of guessers 🔐
 
