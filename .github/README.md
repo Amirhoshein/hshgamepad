@@ -42,11 +42,46 @@
 - 📱 **Optional Android app** that finds your PC, scans the QR and plays fullscreen (or just use the browser)
 - 🔐 **secret address + auto ban** · ⚡ **2–6 ms** latency over Wi-Fi or USB
 <details>
-<summary>🌍 <b>94+ languages</b></summary>
+<summary>🌍 <b>94+ languages</b> (more can be downloaded inside the app)</summary>
 
-  ```
-af , am , ar , as , az , be , bg , bn , bs , ca , ceb , ckb , cs , cy , da , de , el , en , es , et , eu , fa , fi , fil , fr , ga , gl , gu , ha , he , hi , hr , hu , hy , id , ig , is , it , ja , jv , ka , kk , km , kn , ko , ku , ky , lo , lt , lv , mg , mk , ml , mn , mr , ms , my , nb , ne , nl , or , pa , pl , ps , pt-BR , pt , ro , ru , si , sk , sl , so , sq , sr , su , sv , sw , ta , te , tg , th , tk , tr , tt , ug , uk , ur , uz , vi , xh , yo , zh-TW , zh , zu
-```
+<br>
+
+| Code | Language | Code | Language | Code | Language |
+|---|---|---|---|---|---|
+| `af` | Afrikaans | `am` | Amharic | `ar` | Arabic |
+| `as` | Assamese | `az` | Azerbaijani | `be` | Belarusian |
+| `bg` | Bulgarian | `bn` | Bengali | `bs` | Bosnian |
+| `ca` | Catalan | `ceb` | Cebuano | `ckb` | Kurdish (Sorani) |
+| `cs` | Czech | `cy` | Welsh | `da` | Danish |
+| `de` | German | `el` | Greek | `en` | English |
+| `es` | Spanish | `et` | Estonian | `eu` | Basque |
+| `fa` | Persian | `fi` | Finnish | `fil` | Filipino |
+| `fr` | French | `ga` | Irish | `gl` | Galician |
+| `gu` | Gujarati | `ha` | Hausa | `he` | Hebrew |
+| `hi` | Hindi | `hr` | Croatian | `hu` | Hungarian |
+| `hy` | Armenian | `id` | Indonesian | `ig` | Igbo |
+| `is` | Icelandic | `it` | Italian | `ja` | Japanese |
+| `jv` | Javanese | `ka` | Georgian | `kk` | Kazakh |
+| `km` | Khmer | `kn` | Kannada | `ko` | Korean |
+| `ku` | Kurdish (Kurmanji) | `ky` | Kyrgyz | `lo` | Lao |
+| `lt` | Lithuanian | `lv` | Latvian | `mg` | Malagasy |
+| `mk` | Macedonian | `ml` | Malayalam | `mn` | Mongolian |
+| `mr` | Marathi | `ms` | Malay | `my` | Burmese |
+| `nb` | Norwegian (Bokmål) | `ne` | Nepali | `nl` | Dutch |
+| `or` | Odia | `pa` | Punjabi | `pl` | Polish |
+| `ps` | Pashto | `pt-BR` | Portuguese (Brazil) | `pt` | Portuguese |
+| `ro` | Romanian | `ru` | Russian | `si` | Sinhala |
+| `sk` | Slovak | `sl` | Slovenian | `so` | Somali |
+| `sq` | Albanian | `sr` | Serbian | `su` | Sundanese |
+| `sv` | Swedish | `sw` | Swahili | `ta` | Tamil |
+| `te` | Telugu | `tg` | Tajik | `th` | Thai |
+| `tk` | Turkmen | `tr` | Turkish | `tt` | Tatar |
+| `ug` | Uyghur | `uk` | Ukrainian | `ur` | Urdu |
+| `uz` | Uzbek | `vi` | Vietnamese | `xh` | Xhosa |
+| `yo` | Yoruba | `zh-TW` | Chinese (Traditional) | `zh` | Chinese (Simplified) |
+| `zu` | Zulu | | | | |
+
+Don't see your language? New ones are added on GitHub and can be downloaded from the Language window, no app update needed.
 </details>
 
 
