@@ -64,7 +64,11 @@
     background:rgba(61,220,151,.15);color:var(--green);font-size:11px;font-weight:700;
     padding:1px 9px;border-radius:10px
   }
-  .opt.all{margin-top:10px;width:100%;border-style:dashed}
+  .allrow{display:flex;gap:10px;margin-top:10px;align-items:stretch}
+  .opt.all{flex:1;min-width:0;border-style:dashed}
+  .opt.phone{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 18px}
+  .opt.phone svg{width:20px;height:20px;flex:none}
+  @media (max-width:380px){.allrow{flex-direction:column}}
   .note{
     display:none;margin-top:12px;font-size:13px;color:var(--green);
     background:rgba(61,220,151,.1);border-radius:12px;padding:8px 12px
@@ -129,7 +133,13 @@
       <button class="opt" data-win="81"><b>Windows 8.1</b></button>
       <button class="opt" data-win="7"><b>Windows 7</b></button>
     </div>
-    <button class="opt all" data-win="all"><b data-t="allTitle"></b><small data-t="allDesc"></small></button>
+    <div class="allrow">
+      <button class="opt phone" data-win="phone">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
+        <b data-t="phone"></b>
+      </button>
+      <button class="opt all" data-win="all"><b data-t="allTitle"></b><small data-t="allDesc"></small></button>
+    </div>
     <div class="note" id="note11" data-t="note11"></div>
     <details>
       <summary data-t="helpSum"></summary>
@@ -190,6 +200,7 @@ var BASE = "https://github.com/Amirhoshein/hshgamepad/releases/download/" + TAG 
 // File names and sizes
 var FILES = {
   all:        { name: PRE + "-All-Full.rar", mb: "240 MB" },
+  phone:      { name: "HSHGamepad-Android-V7.apk", mb: "" },
   "10-64":    { full: ["Win10-11-x64-Full", "121 MB"],  lite: ["Win10-11-x64", "5.68 MB"] },
   "10-86":    { full: ["Win10-11-x86-Full", "121 MB"],  lite: ["Win10-11-x86", "5.67 MB"] },
   "7-64":     { full: ["Win7-8.1-x64-Full", "197 MB"],  lite: ["Win7-8.1-x64", "81.1 MB"] },
@@ -201,7 +212,9 @@ var T = {
     title: "Which file should I download?",
     sub: "Answer a few quick questions and we'll show you the right file for your Windows.",
     q1: "Which Windows do you have?",
-    allTitle: "I don't know / One file for all",
+    allTitle: "For all versions",
+    phone: "Phone version",
+    afterApk: "This is an Android APK — open it on your phone after downloading to install it (you may need to allow installs from unknown sources).",
     allDesc: "Works on every Windows and both 32/64-bit, with all drivers included (larger download)",
     note11: "✓ Windows 11 is 64-bit only; selected automatically.",
     helpSum: "How do I check my Windows?",
@@ -230,6 +243,7 @@ var st = { lang: "en", win: null, bits: null, type: null };
 
 function pick() {
   if (st.win === "all") return FILES.all;
+  if (st.win === "phone") return FILES.phone;
   var f = FILES[(st.win === "10" || st.win === "11" ? "10" : "7") + "-" + st.bits];
   if (!f) return null;
   var e = f[st.type];
@@ -239,9 +253,9 @@ function pick() {
 function show(id, on) { $("#" + id).classList.toggle("open", !!on); }
 
 function render(scrollTo) {
-  var needBits = st.win && st.win !== "all" && st.win !== "11";
+  var needBits = st.win && st.win !== "all" && st.win !== "phone" && st.win !== "11";
   show("p2", needBits);
-  show("p3", st.win && st.win !== "all" && st.bits);
+  show("p3", st.win && st.win !== "all" && st.win !== "phone" && st.bits);
   $("#n3").textContent = needBits ? "3" : "2";
   $("#note11").classList.toggle("show", st.win === "11");
 
@@ -250,28 +264,33 @@ function render(scrollTo) {
   $$("[data-type]").forEach(function (b) { b.classList.toggle("on", b.dataset.type === st.type); });
 
   // Size under each version
-  if (st.win && st.win !== "all" && st.bits) {
+  if (st.win && st.win !== "all" && st.win !== "phone" && st.bits) {
     var f = FILES[(st.win === "10" || st.win === "11" ? "10" : "7") + "-" + st.bits];
     $("#sizeFull").textContent = f.full[1];
     $("#sizeLite").textContent = f.lite[1];
   }
 
-  var r = (st.win === "all" || (st.win && st.bits && st.type)) ? pick() : null;
+  var r = (st.win === "all" || st.win === "phone" || (st.win && st.bits && st.type)) ? pick() : null;
   show("p4", r);
   if (r) {
     var url = BASE + r.name;
     $("#fname").textContent = r.name;
     $("#fsize").textContent = r.mb;
+    $(".meta").style.display = r.mb ? "" : "none";
+    $(".after").textContent = T[st.lang][st.win === "phone" ? "afterApk" : "after"];
     $("#url").textContent = url;
     $("#dl").href = url;
     $("#dl").setAttribute("download", r.name);
   }
-  if (scrollTo) setTimeout(function () {
-    var el = $("#" + scrollTo);
-    var rc = el.getBoundingClientRect();
-    if (rc.bottom > innerHeight - 10 || rc.top < 0)
-      window.scrollTo({ top: scrollY + rc.bottom - innerHeight + 24, behavior: "smooth" });
-  }, 480);
+  if (scrollTo) {
+    // follow the panel while it expands, so the page scrolls down right away
+    var t0 = performance.now(), el = $("#" + scrollTo);
+    (function step() {
+      var over = el.getBoundingClientRect().bottom - innerHeight + 24;
+      if (over > 0) window.scrollBy(0, over);
+      if (performance.now() - t0 < 650) requestAnimationFrame(step);
+    })();
+  }
 }
 
 function setLang(l) {
@@ -286,8 +305,8 @@ $$("[data-win]").forEach(function (b) {
     st.win = b.dataset.win;
     st.type = null;
     if (st.win === "11") st.bits = "64";
-    else if (st.win === "all" || prev === "11") st.bits = null;   // the auto-selected 64-bit for Windows 11 must not leak to the others
-    render(st.win === "all" ? "p4" : (st.win === "11" ? "p3" : "p2"));
+    else if (st.win === "all" || st.win === "phone" || prev === "11") st.bits = null;   // the auto-selected 64-bit for Windows 11 must not leak to the others
+    render(st.win === "all" || st.win === "phone" ? "p4" : (st.win === "11" ? "p3" : "p2"));
   };
 });
 $$("[data-bits]").forEach(function (b) {
