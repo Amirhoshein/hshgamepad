@@ -605,6 +605,18 @@ Have an idea? [Open an issue](https://github.com/Amirhoshein/hshgamepad/issues/n
 
 ---
 
+## 📊 Downloads per month
+
+<div align="center">
+
+<img src="../stats/monthly-downloads.svg" alt="Monthly downloads of all releases" width="860">
+
+</div>
+
+<sub>Counts every file of every GitHub release, split by version. Updated automatically once a day. Downloads from other places (for example Myket) are not included.</sub>
+
+---
+
 ## 💬 Contact & Support
 
 - Telegram channel (tutorials, videos, updates): **[@HSHGamepad](https://t.me/HSHGamepad)**
