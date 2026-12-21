@@ -611,6 +611,8 @@ Have an idea? [Open an issue](https://github.com/Amirhoshein/hshgamepad/issues/n
 
 <img src="../stats/monthly-downloads.svg" alt="Monthly downloads of all releases" width="860">
 
+<img src="../stats/total-downloads.svg" alt="Total downloads over time" width="860">
+
 </div>
 
 <sub>Counts every file of every GitHub release, split by version. Updated automatically once a day. Downloads from other places (for example Myket) are not included.</sub>
