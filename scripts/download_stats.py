@@ -140,9 +140,9 @@ def render(data, today):
     days = sorted(snaps)
     deltas = daily_deltas(snaps)
 
-    # 30 columns: fill from the left at first, then slide with today on the right
+    # the last 30 days, ending with today on the right (no future days)
     end = dt.date.fromisoformat(today)
-    start = max(dt.date.fromisoformat(days[0]), end - dt.timedelta(days=DAYS - 1))
+    start = end - dt.timedelta(days=DAYS - 1)
     dates = [start + dt.timedelta(days=k) for k in range(DAYS)]
     keys = [d.isoformat() for d in dates]
 
@@ -152,7 +152,7 @@ def render(data, today):
     older = sorted(seen - {latest}, key=version_key, reverse=True)
     shown, rest = older[:len(OLD_COLORS)], set(older[len(OLD_COLORS):])
 
-    # (legend label, color, tags); drawn bottom-up, so the latest sits at the base
+    # (legend label, color, tags); columns are drawn bottom-up in reverse, latest on top
     series = [(f"{latest} (latest)", LATEST_COLOR, {latest})]
     series += [(t, OLD_COLORS[i], {t}) for i, t in enumerate(shown)]
     if rest:
@@ -201,7 +201,7 @@ def render(data, today):
         cx = bx + bw / 2
         base = T + plot_h
         label = f"{MONTH_NAMES[date.month - 1]} {date.day}"
-        for name, c, group in series:
+        for name, c, group in reversed(series):
             v = sum(deltas.get(key, {}).get(t, 0) for t in group)
             if not v:
                 continue
