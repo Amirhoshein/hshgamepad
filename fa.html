@@ -141,11 +141,13 @@
     <p data-t="sub"></p>
   </header>
 
+  <!-- نسخه‌ی گوشی: فعلاً مخفی
   <a class="phonebar" id="apk" href="#">
     <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg></span>
     <span class="tx"><b data-t="phone"></b><small data-t="phoneD"></small></span>
     <span class="go" data-t="get"></span>
   </a>
+  -->
 
   <!-- 1: Windows -->
   <section class="panel open" id="p1"><div class="in"><div class="card">
@@ -359,7 +361,7 @@ $("#copy").onclick = function () {
 function phoneToggle() { document.documentElement.classList.toggle("pc-only", location.hash === "#p"); }
 window.addEventListener("hashchange", phoneToggle);
 phoneToggle();
-$("#apk").href = BASE + FILES.phone.name;
+// $("#apk").href = BASE + FILES.phone.name;  // نسخه‌ی گوشی: فعلاً مخفی
 setLang("fa");
 render();
 </script>
