@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Track GitHub release downloads and draw a monthly stacked bar chart (SVG).
+"""Track GitHub release downloads and draw a daily stacked bar chart (SVG).
 
 GitHub only keeps a running total per release file, so this script saves a
-snapshot every day (stats/downloads.json) and turns the daily differences
-into monthly numbers. Only the Python standard library is used.
+snapshot every day (stats/downloads.json) and turns the differences
+into daily numbers. Only the Python standard library is used.
 """
 import json
 import math
@@ -18,15 +18,15 @@ REPO = os.environ.get("GITHUB_REPOSITORY", "Amirhoshein/hshgamepad")
 TOKEN = os.environ.get("GITHUB_TOKEN")
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = ROOT / "stats" / "downloads.json"
-SVG_FILE = ROOT / "stats" / "monthly-downloads.svg"
+SVG_FILE = ROOT / "stats" / "monthly-downloads.svg"  # old name kept so the README links still work
 TOTAL_SVG_FILE = ROOT / "stats" / "total-downloads.svg"
 
-MAX_MONTHS = 12
-MIN_MONTHS = 6
+DAYS = 30  # number of columns in the daily chart
 MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
                "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-PALETTE = ["#3b5a99", "#2ea44f", "#e36209", "#8250df", "#0969da",
-           "#bf3989", "#1b7c83", "#9a6700", "#cf222e", "#6e7781"]
+LATEST_COLOR = "#2f81f7"                        # newest version: always blue
+OLD_COLORS = ["#8c959f", "#b6bec8", "#656d76"]  # previous versions, newest first
+OTHER_COLOR = "#d0d7de"                         # everything older than those
 
 
 # ---------------------------------------------------------------- fetching
@@ -54,28 +54,17 @@ def fetch_counts():
 
 
 # ------------------------------------------------------------------- maths
-def monthly_deltas(snapshots):
-    """{'2026-12': {tag: downloads_in_that_month}} from cumulative snapshots."""
+def daily_deltas(snapshots):
+    """{'2026-12-21': {tag: downloads_on_that_day}} from cumulative snapshots."""
     out, last = {}, {}
     for i, day in enumerate(sorted(snapshots)):
         for tag, total in snapshots[day].items():
             if i > 0:
                 gained = max(0, total - last.get(tag, 0))
                 if gained:
-                    month = out.setdefault(day[:7], {})
-                    month[tag] = month.get(tag, 0) + gained
+                    out.setdefault(day, {})[tag] = gained
             last[tag] = total  # first snapshot is only a baseline
     return out
-
-
-def add_months(ym, k):
-    y, m = int(ym[:4]), int(ym[5:7])
-    n = y * 12 + (m - 1) + k
-    return f"{n // 12:04d}-{n % 12 + 1:02d}"
-
-
-def month_span(a, b):
-    return (int(b[:4]) - int(a[:4])) * 12 + int(b[5:7]) - int(a[5:7])
 
 
 def version_key(tag):
@@ -149,38 +138,51 @@ def value_axis(lo, hi):
 def render(data, today):
     snaps = data["snapshots"]
     days = sorted(snaps)
-    deltas = monthly_deltas(snaps)
-    start_month = days[0][:7]
-    n = min(MAX_MONTHS, max(MIN_MONTHS, month_span(start_month, today[:7]) + 1))
-    months = [add_months(today[:7], k - n + 1) for k in range(n)]
+    deltas = daily_deltas(snaps)
 
-    tags = sorted({t for m in months for t in deltas.get(m, {})}, key=version_key)
-    color = {t: PALETTE[i % len(PALETTE)] for i, t in enumerate(tags)}
-    totals = [sum(deltas.get(m, {}).values()) for m in months]
-    top = nice_top(max(totals + [0]))
+    # 30 columns: fill from the left at first, then slide with today on the right
+    end = dt.date.fromisoformat(today)
+    start = max(dt.date.fromisoformat(days[0]), end - dt.timedelta(days=DAYS - 1))
+    dates = [start + dt.timedelta(days=k) for k in range(DAYS)]
+    keys = [d.isoformat() for d in dates]
+
+    # newest version first, taken from today's release list
+    latest = max(snaps[days[-1]], key=version_key)
+    seen = {t for k in keys for t in deltas.get(k, {})}
+    older = sorted(seen - {latest}, key=version_key, reverse=True)
+    shown, rest = older[:len(OLD_COLORS)], set(older[len(OLD_COLORS):])
+
+    # (legend label, color, tags); drawn bottom-up, so the latest sits at the base
+    series = [(f"{latest} (latest)", LATEST_COLOR, {latest})]
+    series += [(t, OLD_COLORS[i], {t}) for i, t in enumerate(shown)]
+    if rest:
+        series.append(("older versions", OTHER_COLOR, rest))
+
+    totals = [sum(deltas.get(k, {}).values()) for k in keys]
+    top = nice_top(max(totals))
     all_time = sum(snaps[days[-1]].values())
 
     # legend layout (wraps into rows)
     W, L, R, T = 860, 64, 24, 86
     plot_w, plot_h = W - L - R, 250
     legend, x, row = [], 0, 0
-    for t in tags:
+    for t, c, _ in series:
         w = 30 + 7.2 * len(t)
         if x + w > plot_w and x > 0:
             x, row = 0, row + 1
-        legend.append((t, x, row))
+        legend.append((t, c, x, row))
         x += w + 12
-    legend_rows = row + 1 if tags else 0
+    legend_rows = row + 1
     H = T + plot_h + 52 + legend_rows * 22 + 16
 
     f = []
     f.append(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
              'font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" role="img" '
-             'aria-label="Monthly downloads of all releases">')
+             'aria-label="Daily downloads of all releases">')
     f.append('<style>.bg{fill:#fff}.t{fill:#1f2328}.m{fill:#656d76}.g{stroke:#d0d7de;stroke-width:1}'
              '@media (prefers-color-scheme:dark){.bg{fill:#0d1117}.t{fill:#e6edf3}.m{fill:#8b949e}.g{stroke:#30363d}}</style>')
     f.append(f'<rect class="bg" width="{W}" height="{H}" rx="10"/>')
-    f.append(f'<text class="t" x="{L}" y="34" font-size="18" font-weight="600">Downloads per month (all releases)</text>')
+    f.append(f'<text class="t" x="{L}" y="34" font-size="18" font-weight="600">Downloads per day (last {DAYS} days)</text>')
     f.append(f'<text class="m" x="{L}" y="55" font-size="12.5">{all_time:,} downloads in total · '
              f'tracking since {days[0]} · updated {today}</text>')
 
@@ -192,38 +194,42 @@ def render(data, today):
         f.append(f'<text class="m" x="{L - 8}" y="{y + 4:.1f}" font-size="11.5" text-anchor="end">{val:,}</text>')
 
     # bars
-    slot = plot_w / n
-    bw = slot * 0.62
-    for i, m in enumerate(months):
+    slot = plot_w / DAYS
+    bw = slot * 0.7
+    for i, (date, key) in enumerate(zip(dates, keys)):
         bx = L + slot * i + (slot - bw) / 2
+        cx = bx + bw / 2
         base = T + plot_h
-        for t in tags:
-            v = deltas.get(m, {}).get(t, 0)
+        label = f"{MONTH_NAMES[date.month - 1]} {date.day}"
+        for name, c, group in series:
+            v = sum(deltas.get(key, {}).get(t, 0) for t in group)
             if not v:
                 continue
             h = plot_h * v / top
             base -= h
-            f.append(f'<rect x="{bx:.1f}" y="{base:.1f}" width="{bw:.1f}" height="{h:.1f}" fill="{color[t]}">'
-                     f'<title>{escape(t)} · {MONTH_NAMES[int(m[5:]) - 1]} {m[:4]}: {v:,}</title></rect>')
+            f.append(f'<rect x="{bx:.1f}" y="{base:.1f}" width="{bw:.1f}" height="{h:.1f}" fill="{c}">'
+                     f'<title>{escape(name)} · {label}: {v:,}</title></rect>')
         if totals[i]:
-            f.append(f'<text class="t" x="{bx + bw / 2:.1f}" y="{base - 6:.1f}" font-size="11.5" '
-                     f'font-weight="600" text-anchor="middle">{totals[i]:,}</text>')
-        cx = bx + bw / 2
-        f.append(f'<text class="m" x="{cx:.1f}" y="{T + plot_h + 20}" font-size="12" text-anchor="middle">'
-                 f'{MONTH_NAMES[int(m[5:]) - 1]}</text>')
-        if m[5:] == "01" or i == 0:
-            f.append(f'<text class="m" x="{cx:.1f}" y="{T + plot_h + 35}" font-size="10.5" '
-                     f'text-anchor="middle">{m[:4]}</text>')
+            text = f"{totals[i]:,}" if totals[i] < 1000 else f"{totals[i] / 1000:.1f}k"
+            f.append(f'<text class="t" x="{cx:.1f}" y="{base - 6:.1f}" font-size="11" '
+                     f'font-weight="600" text-anchor="middle">{text}</text>')
+        f.append(f'<text class="m" x="{cx:.1f}" y="{T + plot_h + 18}" font-size="11" '
+                 f'text-anchor="middle">{date.day}</text>')
+        if i == 0 or date.day == 1:  # month name under the first column of a month
+            # skip the first label if the next month starts right after it
+            if not (i == 0 and (date + dt.timedelta(days=2)).month != date.month and date.day != 1):
+                f.append(f'<text class="m" x="{cx:.1f}" y="{T + plot_h + 33}" font-size="10.5" '
+                         f'text-anchor="middle">{MONTH_NAMES[date.month - 1]} {date.year}</text>')
 
     # legend
     ly = T + plot_h + 56
-    for t, lx, r in legend:
-        f.append(f'<rect x="{L + lx:.1f}" y="{ly + r * 22 - 10}" width="12" height="12" rx="3" fill="{color[t]}"/>')
+    for t, c, lx, r in legend:
+        f.append(f'<rect x="{L + lx:.1f}" y="{ly + r * 22 - 10}" width="12" height="12" rx="3" fill="{c}"/>')
         f.append(f'<text class="t" x="{L + lx + 18:.1f}" y="{ly + r * 22}" font-size="12">{escape(t)}</text>')
 
     if not any(totals):
         f.append(f'<text class="m" x="{W / 2}" y="{T + plot_h / 2}" font-size="14" text-anchor="middle">'
-                 'Collecting data: monthly numbers appear as new downloads are counted.</text>')
+                 'Collecting data: daily numbers appear as new downloads are counted.</text>')
 
     f.append('</svg>')
     SVG_FILE.parent.mkdir(parents=True, exist_ok=True)
