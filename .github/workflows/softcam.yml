@@ -9,7 +9,10 @@ jobs:
           repository: tshino/softcam
       - uses: microsoft/setup-msbuild@v2
       - shell: pwsh
-        run: Set-Content static.props '<Project><ItemDefinitionGroup><ClCompile><RuntimeLibrary>MultiThreaded</RuntimeLibrary></ClCompile></ItemDefinitionGroup></Project>'
+        run: |
+          Set-Content static.props '<Project><ItemDefinitionGroup><ClCompile><RuntimeLibrary>MultiThreaded</RuntimeLibrary></ClCompile></ItemDefinitionGroup></Project>'
+          # softcam links msvcrt.lib explicitly, which forces the dynamic runtime
+          (Get-Content -Raw src\softcam\softcam.vcxproj) -replace 'msvcrt\.lib;','' | Set-Content src\softcam\softcam.vcxproj
       - shell: cmd
         run: |
           for %%P in (x64 Win32) do msbuild src\softcam\softcam.vcxproj /p:Configuration=Release /p:Platform=%%P /p:SolutionDir=%CD%\ /p:ForceImportBeforeCppTargets=%CD%\static.props || exit /b 1
