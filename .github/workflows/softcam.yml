@@ -1,0 +1,22 @@
+name: build-softcam
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          repository: tshino/softcam
+      - uses: microsoft/setup-msbuild@v2
+      - shell: cmd
+        run: |
+          rem static VC runtime
+          set _CL_=/MT
+          for %%P in (x64 Win32) do msbuild src\softcam\softcam.vcxproj /p:Configuration=Release /p:Platform=%%P /p:SolutionDir=%CD%\ || exit /b 1
+          mkdir out\x64 out\x86
+          copy dist\bin\x64\softcam.dll out\x64\ || exit /b 1
+          copy dist\bin\Win32\softcam.dll out\x86\ || exit /b 1
+      - uses: actions/upload-artifact@v6
+        with:
+          name: softcam
+          path: out
